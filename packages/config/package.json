@@ -1,0 +1,15 @@
+{
+  "name": "@geo/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./eslint": "./eslint/index.mjs",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/web.json": "./tsconfig/web.json",
+    "./tsconfig/api.json": "./tsconfig/api.json"
+  },
+  "scripts": {
+    "lint": "eslint ."
+  }
+}

@@ -269,7 +269,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | Rule family | How it is checked |
 |---|---|
 | Import direction, no cross-feature imports, no cycles | ESLint with `eslint-plugin-boundaries` (elements mapped to `app`/`features`/`shared`/`design-system`/backend layers) and `import/no-cycle`, configured in `packages/config/`, run by `turbo run lint` [[ARCH-007](#arch-007)] |
-| Path aliases and module resolution | `@/*` → `src/*` in each app's tsconfig + Vite resolve; package names for `@geo/*`; `turbo run typecheck` (`tsc --noEmit`) [[ARCH-006](#arch-006)] |
+| Path aliases and module resolution | Web: `@/*` → `src/*` (tsconfig + Vite resolve); API: relative imports only (no `@/*`); package names for `@geo/*`; `turbo run typecheck` (`tsc --noEmit`) [[ARCH-006](#arch-006), [ARCH-021](#arch-021)] |
 | Logic/UI separation | Boundary elements: `components/` may import only design-system/shared, not `api/`/`stores/`; review checklist [[ARCH-005](#arch-005)] |
 | File naming | Manual review + PR checklist (no filename-lint tool was chosen) [[ARCH-008](#arch-008)] |
 | Tests and test UI | `turbo run test`; web `test:ui` (Vitest UI) and `test:e2e:ui` (Playwright UI) [[ARCH-016](#arch-016)] |
@@ -283,7 +283,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | <a id="arch-003"></a>ARCH-003 | Frontend dependencies flow app → features → shared → design-system/shared-types; features never import each other | Open | Approved | Derived from the user's unidirectional-import requirement plus Q1 (feature-first); no separate options were offered | [ARCH-002](#arch-002) | 2026-12-10 |
 | <a id="arch-004"></a>ARCH-004 | Each frontend feature has a fixed anatomy (components/pages/layouts/hooks/api/stores/types) and a public `index.ts` | Open | Approved | A ⭐✅ Standard feature anatomy; B loose per-feature folders | [ARCH-002](#arch-002) | 2026-12-10 |
 | <a id="arch-005"></a>ARCH-005 | Business/data logic lives in custom hooks; UI files are presentational | Stated | Approved | Provided by the user; no options were offered | [ARCH-004](#arch-004) | 2026-12-10 |
-| <a id="arch-006"></a>ARCH-006 | Path aliases: `@/*` → each app's `src/*`; shared packages imported by `@geo/*` name | Open | Approved | A ⭐✅ App-root `@/` + package names; B Per-app prefixes; C Relative only | [TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) | 2026-12-10 |
+| <a id="arch-006"></a>ARCH-006 | Path aliases: `@/*` → each app's `src/*`; shared packages imported by `@geo/*` name | Open | Superseded by [ARCH-021](#arch-021) | A ⭐✅ App-root `@/` + package names; B Per-app prefixes; C Relative only | [TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) | 2026-12-10 |
 | <a id="arch-007"></a>ARCH-007 | Import direction and acyclicity are enforced by `eslint-plugin-boundaries` + `import/no-cycle` | Stated | Approved | Provided by the user (`eslint-plugin-boundaries`); no options were offered | [ARCH-003](#arch-003) | 2026-12-10 |
 | <a id="arch-008"></a>ARCH-008 | File naming: kebab-case with the user's kind-suffix table; backend uses NestJS conventions | Open | Approved | A ⭐✅ User-provided React naming table; B Kind suffix PascalCase; C Minimal suffixes; user typed the exact table | [ARCH-004](#arch-004) | 2026-12-10 |
 | <a id="arch-009"></a>ARCH-009 | Server state in TanStack Query; client/UI state in Zustand; global modals in a shared `ui-store.ts` | Derived | Approved | Derived from [TDR-004](tdrs/TDR-004-state-management.md) and the user's global-modal requirement; no options were offered | [TDR-004](tdrs/TDR-004-state-management.md) | 2026-12-10 |
@@ -298,6 +298,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | <a id="arch-018"></a>ARCH-018 | Cross-cutting concerns (config, errors, auth, validation, i18n) live in `common/`, `config/`, `app/`, and `shared/` as tabled | Default | Approved | Assumed default, confirmed by the user in the summary | [TDR-013](tdrs/TDR-013-backend-validation.md), [TDR-015](tdrs/TDR-015-authentication.md), [TDR-018](tdrs/TDR-018-api-response-format.md) | 2026-12-10 |
 | <a id="arch-019"></a>ARCH-019 | Barrel policy: only a feature's public `index.ts`; no deep cross-feature imports; no root-barrel re-exports | Default | Approved | Assumed default, confirmed by the user in the summary | [ARCH-003](#arch-003) | 2026-12-10 |
 | <a id="arch-020"></a>ARCH-020 | Structure changes are new ARCH decisions that supersede the old one; code is promoted to `shared/` only when used by more than one feature | Default | Approved | Assumed default, confirmed by the user in the summary | [ARCH-002](#arch-002) | 2026-12-10 |
+| <a id="arch-021"></a>ARCH-021 | Path aliases: web keeps `@/*` → `src/*` (Vite resolve); the API uses relative imports only (no `@/*`) | Open | Approved | A ⭐✅ Web-only `@/` + relative API; B Keep API `@/` + runtime resolver; C Not decided yet | [ARCH-006](#arch-006), [TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) | 2026-12-10 |
 
 ## Pending (Not approved / Blocked)
 None. All architecture decisions for this step are Approved.

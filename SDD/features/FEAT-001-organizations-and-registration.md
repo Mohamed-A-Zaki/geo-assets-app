@@ -1,6 +1,6 @@
 # FEAT-001: Organizations & Registration
 
-- **Status:** Planning
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** [EPIC-001](../epics/EPIC-001-foundation-and-access.md)
 - **Depends on:** None

@@ -2,7 +2,7 @@
 
 | ID | Feature | Status | Depends on | Summary | Issue |
 |---|---|---|---|---|---|
-| [FEAT-001](FEAT-001-organizations-and-registration.md) | Organizations & Registration | Planning | None | Organization registration, single Organization Admin, and tenant isolation. | [#5](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/5) |
+| [FEAT-001](FEAT-001-organizations-and-registration.md) | Organizations & Registration | Building | None | Organization registration, single Organization Admin, and tenant isolation. | [#5](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/5) |
 | [FEAT-002](FEAT-002-authentication-and-roles.md) | Authentication & Roles | Specifying | [FEAT-001](FEAT-001-organizations-and-registration.md) | Login/logout, access token, and role-based access control. | [#6](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/6) |
 | [FEAT-003](FEAT-003-categories.md) | Categories | Planned later | [FEAT-002](FEAT-002-authentication-and-roles.md) | Categories CRUD scoped to the organization. | [#7](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/7) |
 | [FEAT-004](FEAT-004-assets.md) | Assets | Planned later | [FEAT-003](FEAT-003-categories.md) | Assets CRUD with status, code, category, and location. | [#8](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/8) |

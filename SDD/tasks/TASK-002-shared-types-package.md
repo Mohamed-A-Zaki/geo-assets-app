@@ -1,6 +1,6 @@
 # TASK-002: Publish `@geo/shared-types` with the API envelope and core domain types
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Build
@@ -41,4 +41,30 @@ Create `@geo/shared-types` exporting the response envelope, field-error shape, a
 Fully determined by the Approved specs listed in Sources; no options were offered.
 
 ## Spec changes
+None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `packages/shared-types/src/index.ts` | Modified | Envelope, field-error, role, and summary types (How steps 2-4). |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Web imports `ApiResponse` and type-checks | Temporary `apps/web/src/__check__.ts` importing `@geo/shared-types`, then `npm run typecheck -w @geo/web` | Pass |
+| 2 | Error envelope without `error.code` is rejected | `@ts-expect-error` case in a temporary `packages/shared-types` file, then `npm run typecheck -w @geo/shared-types` | Pass |
+| 3 | `UserSummary` with `passwordHash` is rejected | `@ts-expect-error` excess-property case in the same temporary file | Pass |
+
+Commands run: `npm run typecheck -w @geo/shared-types`, `npm run typecheck -w @geo/web` : both passed; the temporary check files were removed afterwards.
+
+### Deviations
+None.
+
+### Follow-ups
 None.
