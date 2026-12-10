@@ -3,7 +3,7 @@
 - **Status:** Approved
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
-- **Related:** [PRD-006](PRD-006-organization-profile-fields.md), [PRD-012](PRD-012-organization-profile-editing.md)
+- **Related:** [PRD-006](PRD-006-organization-profile-fields.md), [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)
 
 ## Context
 The spec's organization email is a contact address and does not say whether it is required or unique. This record decides both so registration and later edits behave consistently.
@@ -25,7 +25,7 @@ The organization contact email is required and unique across the whole platform,
 
 ## Consequences
 - Every organization has exactly one contact email.
-- A change must re-check uniqueness (see [PRD-012](PRD-012-organization-profile-editing.md)).
+- A change must re-check uniqueness (see [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)).
 - The contact email is a separate field from a user's login email; this rule governs the organization's contact address only, and a user's login email has its own uniqueness rule (see [PRD-009](PRD-009-user-email-uniqueness.md)).
 
 ## Acceptance criteria

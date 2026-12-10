@@ -25,6 +25,7 @@ Each record is one technical decision, approved or pending. Records reference th
 | [TDR-017](TDR-017-browser-token-storage.md) | Store the access token in localStorage in the browser | Approved | Token in localStorage with XSS mitigations. |
 | [TDR-018](TDR-018-api-response-format.md) | Use a consistent JSON envelope for success and error responses | Approved | `{ data }` / `{ error: { code, message, details } }`. |
 | [TDR-019](TDR-019-local-infrastructure.md) | Run local infrastructure with Docker Compose | Approved | Docker Compose with PostgreSQL + PostGIS. |
+| [TDR-020](TDR-020-api-documentation.md) | Document the REST API with Swagger (OpenAPI) | Approved | Swagger/OpenAPI via `@nestjs/swagger`; gated in production. |
 
 ## Stack at a glance
 
@@ -50,6 +51,7 @@ Each record is one technical decision, approved or pending. Records reference th
 | Token storage | localStorage | [TDR-017](TDR-017-browser-token-storage.md) |
 | API responses | Consistent JSON envelope | [TDR-018](TDR-018-api-response-format.md) |
 | Local infrastructure | Docker Compose + PostgreSQL/PostGIS | [TDR-019](TDR-019-local-infrastructure.md) |
+| API documentation | Swagger / OpenAPI 3 (`@nestjs/swagger`) | [TDR-020](TDR-020-api-documentation.md) |
 
 ## Not approved (pending)
 

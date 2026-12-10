@@ -3,7 +3,7 @@
 - **Status:** Approved
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
-- **Related:** [PRD-006](PRD-006-organization-profile-fields.md), [PRD-012](PRD-012-organization-profile-editing.md)
+- **Related:** [PRD-006](PRD-006-organization-profile-fields.md), [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)
 
 ## Context
 Two organizations with the same name would confuse operators and the Platform Admin's organizations list. The spec does not state a rule, so this record decides it.
@@ -24,7 +24,7 @@ Organization names are unique across the whole platform, compared case-insensiti
 
 ## Consequences
 - The Platform Admin organizations list can rely on names being distinct.
-- A rename must re-check uniqueness (see [PRD-012](PRD-012-organization-profile-editing.md)).
+- A rename must re-check uniqueness (see [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)).
 - The uniqueness comparison ignores letter case, so "Acme" and "acme" are the same name.
 
 ## Acceptance criteria
