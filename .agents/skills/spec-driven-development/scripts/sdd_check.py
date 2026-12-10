@@ -34,6 +34,11 @@ LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 ANCHOR_TAG_RE = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"\s*>\s*</a>", re.I)
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
+
+def sdd_path(sdd, rel):
+    """Join a record's forward-slash relative path to the SDD root (native-separator safe)."""
+    return os.path.normpath(os.path.join(sdd, *rel.split("/")))
+
 DECISION_STATUS = {"approved", "not approved", "blocked", "deferred", "deprecated", "superseded", "rejected"}
 TASK_STATUS = {"ready", "not approved", "blocked", "in progress", "done", "superseded", "cancelled"}
 FEAT_STATUS = {"planned later", "specifying", "designing", "planning", "building", "done", "cancelled", "superseded"}
@@ -305,7 +310,7 @@ def load(root):
             put(it, it.path)
 
     for relp, kind in (("DATABASE.md", "DB"), ("design-system/README.md", "DS"), ("ARCHITECTURE.md", "ARCH")):
-        p = os.path.join(sdd, relp)
+        p = sdd_path(sdd, relp)
         if not os.path.isfile(p):
             continue
         lines = read(p).split("\n")
@@ -374,7 +379,7 @@ def check_options_table(lines, secs, loc, status, rep, who):
 def lint_records(sdd, reg, rep, files):
     for it in reg.values():
         if it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
-            p = os.path.join(sdd, it.path)
+            p = sdd_path(sdd, it.path)
             lines = files[p]
             loc = it.path
             vocab = TASK_STATUS if it.kind == "TASK" else FEAT_STATUS if it.kind == "FEAT" else EPIC_STATUS if it.kind == "EPIC" else DECISION_STATUS
@@ -552,7 +557,7 @@ def lint_task(sdd, it, lines, secs, reg, rep):
 
 
 def sdd_lines(sdd, reg, tid):
-    return read(os.path.join(sdd, reg[tid].path)).split("\n")
+    return read(sdd_path(sdd, reg[tid].path)).split("\n")
 
 
 def lint_indexes(sdd, reg, rep, files):
@@ -735,7 +740,7 @@ def check_sync(sdd, reg, rep, files):
         loc0 = rel(sdd, p)
         own = None
         for it in reg.values():
-            if os.path.join(sdd, it.path) == p and it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
+            if sdd_path(sdd, it.path) == p and it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
                 own = it.id
         seen_stale = set()
         for idx, (ln, in_code) in enumerate(mask_code(lines)):
@@ -785,7 +790,7 @@ def check_sync(sdd, reg, rep, files):
         txt = "\n".join(l for l, c in mask_code(lines) if not c)
         for i in set(ids_in(txt)):
             for it in reg.values():
-                if os.path.join(sdd, it.path) == p:
+                if sdd_path(sdd, it.path) == p:
                     if i != it.id:
                         refs[i].add(it.id)
     have_tasks = any(i.kind == "TASK" for i in reg.values())
@@ -1081,7 +1086,7 @@ def link_ids_text(txt, reg, cfg):
 
 
 def build_entry(sdd, it, reg, files, cfg):
-    lines = files[os.path.join(sdd, it.path)]
+    lines = files[sdd_path(sdd, it.path)]
     secs = sections(lines)
     labels = {"sdd", "type:" + TYPE_LABEL[it.kind]}
     if it.kind == "TASK":
@@ -1327,7 +1332,7 @@ def cmd_set_issue(root, id_, num, clear):
         for o in reg.values():
             if o.id != id_ and o.issue == n and o.kind in ("EPIC", "FEAT", "TASK"):
                 print(f"#{n} is already recorded for {o.id}"); return 1
-    path = os.path.join(sdd, it.path)
+    path = sdd_path(sdd, it.path)
     lines = read(path).split("\n")
     if not set_header(path, "Issue", value):
         lines = read(path).split("\n")
@@ -1347,7 +1352,7 @@ def cmd_set_issue(root, id_, num, clear):
 # ---------------------------------------------------------------- linkify
 def target_for(reg, sdd, from_path, i):
     it = reg[i]
-    tp = os.path.join(sdd, it.path)
+    tp = sdd_path(sdd, it.path)
     r = os.path.relpath(tp, os.path.dirname(from_path)).replace(os.sep, "/")
     if it.anchor:
         r = ("" if os.path.abspath(tp) == os.path.abspath(from_path) else r) + "#" + it.anchor
@@ -1357,7 +1362,7 @@ def target_for(reg, sdd, from_path, i):
 def ensure_anchors(sdd, reg):
     changed = []
     for relp in ("DATABASE.md", "design-system/README.md", "ARCHITECTURE.md"):
-        p = os.path.join(sdd, relp)
+        p = sdd_path(sdd, relp)
         if not os.path.isfile(p):
             continue
         text = read(p)
@@ -1389,7 +1394,7 @@ def linkify_text(text, path, sdd, reg, fm):
     """Turn bare IDs and known file mentions into relative links. Skips code, headings, existing links."""
     own = None
     for it in reg.values():
-        if it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC") and os.path.abspath(os.path.join(sdd, it.path)) == os.path.abspath(path):
+        if it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC") and os.path.abspath(sdd_path(sdd, it.path)) == os.path.abspath(path):
             own = it.id
     count = 0
 
@@ -1497,7 +1502,7 @@ def cmd_facts(root):
         s = ID_RE.sub("", s); s = re.sub(r"\d{4}-\d{2}-\d{2}", "", s); s = LINK_RE.sub(lambda m: m.group(1), s)
         return ANCHOR_TAG_RE.sub("", s)
     for it in reg.values():
-        p = os.path.join(sdd, it.path)
+        p = sdd_path(sdd, it.path)
         lines = files[p]
         if it.kind in want:
             secs = sections(lines)
