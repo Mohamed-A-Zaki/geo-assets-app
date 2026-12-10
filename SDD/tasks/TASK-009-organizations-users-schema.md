@@ -1,6 +1,6 @@
 # TASK-009: Create the organizations and users tables with entities, constraints, and indexes
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Build
@@ -43,3 +43,35 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done (organizations/users entities and migration with case-insensitive uniqueness and the single-admin constraint verified against PostGIS)
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `apps/api/src/database/entities/organization.entity.ts` | Created | Maps `organizations` with UUID id, name, email, timestamps, and the users relation. |
+| `apps/api/src/database/entities/user.entity.ts` | Created | Maps `users` with nullable organization FK, password hash, role, and timestamps. |
+| `apps/api/src/database/migrations/1796860800000-CreateOrganizationsAndUsers.ts` | Created | Creates both tables, FK, role/organization CHECK, case-insensitive unique indexes, organization lookup index, and the partial single-admin index. |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a clean database, When the migration runs, Then both tables, the foreign key, and all approved indexes/constraints exist | Reverted the migration and re-ran it from a clean state with `node node_modules/typeorm/cli.js migration:run -d apps/api/dist/database/data-source.js`; `migration:show` reported `[X]`; `\d organizations`, `\d users`, and `pg_indexes` showed both tables, `fk_users_organization`, `ck_users_role_org`, `ux_organizations_name_lower`, `ux_organizations_email_lower`, `ux_users_email_lower`, `ix_users_organization_id`, and `ux_users_one_org_admin`. | Pass |
+| 2 | Given an existing organization named "Acme", When another is inserted as "acme", Then the unique index rejects it | A psql transaction inserted `Acme` then `acme`; the second insert failed with `duplicate key ... ux_organizations_name_lower`; after rollback the organizations count was 0. | Pass |
+| 3 | Given an organization with one `ORGANIZATION_ADMIN`, When a second admin for the same organization is inserted, Then the constraint rejects it and the transaction rolls back | A psql transaction inserted one admin then a second admin for the same organization; the second insert failed with `duplicate key ... ux_users_one_org_admin`; after rollback both organization and user counts were 0. | Pass |
+
+Additional check: a temporary compiled-data-source script saved an `Organization` and `User`, loaded the user with its `organization` relation, and printed the matching organization name and role; the temporary rows were removed and both tables were empty afterward.
+
+Commands run: `npm run build -w @geo/api`, `npm run typecheck`, `npm run lint`, `npm run test -w @geo/api`, TypeORM `migration:run`/`migration:show`/`migration:revert`, psql constraint checks, and the entity smoke script. All passed.
+
+### Deviations
+- The migration includes `CREATE EXTENSION IF NOT EXISTS "uuid-ossp"` and `DEFAULT uuid_generate_v4()` on both UUID primary keys so TypeORM's `@PrimaryGeneratedColumn('uuid')` inserts work; the database design describes the ids as TypeORM-generated.
+- `data-source.ts` did not change: its existing `entities/*.entity` and `migrations/*` globs already load the new files, which the migration and entity smoke check confirmed.
+
+### Follow-ups
+- Use the entities in the registration transaction in [TASK-011](TASK-011-registration-endpoint.md).
+- Playwright UI/report output (`apps/web/playwright-report`, `apps/web/test-results`) is generated and gitignored but still scanned by ESLint; add those paths to the ESLint ignores in a Fix task so root `lint` stays clean after running the E2E UI.

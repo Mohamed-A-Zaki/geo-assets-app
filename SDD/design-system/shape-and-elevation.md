@@ -1,61 +1,48 @@
 # Shape and elevation
 
-Values come from [tokens.md](tokens.md#4-spacing-radius-sizing) and [tokens.md](tokens.md#5-elevation-ink-derived-no-new-hue).
+Shape and elevation use Mantine's defaults with a soft, minimal feel: `defaultRadius: 'md'` and light shadows ([DS-042](README.md#ds-042)).
 
 ## Radius
 
-| Token | Use |
-|---|---|
-| `radius.sm` | Badges, small chips, pagination items |
-| `radius.md` | Inputs, buttons, selects, map controls |
-| `radius.lg` | Cards and panels |
-| `radius.xl` | Large panels and dialogs |
-| `radius.full` | Pills and circular icon buttons only |
+Mantine radius keys: `xs`, `sm`, `md`, `lg`, `xl`.
 
-Do not mix radii inside one component. A control is `radius.md`; its menu is `radius.md`; its container card is `radius.lg`.
+| Use | Radius |
+|---|---|
+| Inputs, buttons, selects (default) | `md` (`defaultRadius`) |
+| Cards and panels | `lg` |
+| Badges / pills | `xl` or `xl`/pill |
+| Circular icon buttons | `xl` + circular (`radius="xl"`) |
+
+Do not mix radii inside one component. A control uses `md`; a card uses `lg`.
 
 ## Borders
 
-| Token | Use |
-|---|---|
-| `border.width.thin` | Quiet dividers (`border.default`) |
-| `border.width.strong` | Inputs, focusable outlines, selected marker outline (`border.strong`) |
-| `border.width.selected` | Selected asset marker / strong selection outline |
-| `focus.width` + `focus.offset.width` | Focus ring and its offset gap |
-
-- `border.default` is decorative only; it does not meet UI contrast. Interactive controls use `border.strong`.
-- Use `border.default` for table row separators and card edges; use `border.strong` for inputs, outline buttons, and map controls.
-- Borders and shadows are not interchangeable: do not use a shadow to fake a divider.
+- Prefer a 1px neutral border over a shadow to separate surfaces (minimal look).
+- Use Tailwind `border` / Mantine `withBorder` where appropriate.
+- Interactive controls must keep a visible border or focus ring that meets UI contrast ([accessibility.md](accessibility.md)).
 
 ## Elevation
 
-| Token | Use |
-|---|---|
-| `shadow.0` | Flat surfaces, tables, page sections |
-| `shadow.1` | Cards, small dropdowns |
-| `shadow.2` | Popovers, floating map controls, select menus |
-| `shadow.3` | Modals, drawers, toasts |
+Use Mantine shadow keys (`xs`, `sm`, `md`, `lg`, `xl`).
 
-- Shadows are Ink-derived; never add a colored shadow.
-- In dark mode use `shadow.dark.*` and lean more on surface steps (`background.surface` vs `background.elevated`) and `border.default`.
-- Do not stack shadows; one elevation per element.
+| Use | Shadow |
+|---|---|
+| Flat surfaces, tables, page sections | none or `xs` |
+| Cards, small dropdowns | `sm` |
+| Popovers, select menus, floating controls | `md` |
+| Modals, drawers, toasts | `lg`/`xl` |
+
+- One elevation per element; do not stack shadows.
+- Do not add colored shadows.
+- In dark mode, lean on surface steps and borders rather than deep shadows.
 
 ## Layers
 
-| Token | Use |
-|---|---|
-| `z.base` | Page content |
-| `z.sticky` | Sticky headers, table headers |
-| `z.dropdown` | Menus, selects |
-| `z.overlay` | Scrims |
-| `z.modal` | Dialogs/drawers |
-| `z.popover` | Popovers above modals |
-| `z.toast` | Notifications (topmost) |
+Use Mantine's z-index handling for its own overlays; do not add a parallel z-index scale. For custom fixed elements, use Tailwind's `z-*` utilities consistently and keep overlays above content but below Mantine modals/notifications.
 
 ## Do / Don't
 
-- Do use `radius.lg` cards on `background.canvas` for calm separation.
-- Do raise dialogs with `shadow.3` + `background.overlay`.
-- Don't use `radius.full` on rectangular cards.
+- Do use border separation for a calm, minimal surface.
+- Do raise dialogs above a Mantine overlay and restore focus on close.
+- Don't use pill radius on rectangular cards.
 - Don't deepen shadows for hover; change border/background instead.
-- Don't add a second z-index scale.

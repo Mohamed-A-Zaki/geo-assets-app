@@ -1,0 +1,10 @@
+/*
+ * All-in-one import, as tailwind-preset-mantine recommends:
+ * Tailwind theme/preflight/utilities, Mantine core styles, and the
+ * Mantine-derived Tailwind aliases. Do not import Tailwind or Mantine core
+ * styles again.
+ */
+@import "tailwind-preset-mantine";
+
+/* Additional Mantine package styles go after the preset, as its docs describe. */
+@import "@mantine/notifications/styles.layer.css";

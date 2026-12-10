@@ -1,6 +1,6 @@
 # TASK-005: Run the local PostgreSQL + PostGIS, API, and web stack with Docker Compose
 
-- **Status:** In progress
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Build
@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [TDR-019](../tdrs/TDR-019-local-infrastructure.md), [TDR-011](../tdrs/TDR-011-database.md), [TDR-001](../tdrs/TDR-001-monorepo-and-tooling.md), [ARCH-001](../ARCHITECTURE.md#arch-001)
 - **Touches:** `docker-compose.yml`, `.dockerignore`, `apps/api/Dockerfile`, `apps/api/.dockerignore`, `apps/web/Dockerfile`, `apps/web/.dockerignore`, `.env.example`, `package.json` (Docker scripts), `README.md`
-- **Thread:** main
+- **Thread:** None
 - **Issue:** [#17](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/17)
 
 ## What
@@ -69,8 +69,8 @@ None. [TDR-019](../tdrs/TDR-019-local-infrastructure.md) already covers Docker C
 ## Implementation record
 
 - **Started:** 2026-12-10
-- **Finished:** Not finished
-- **Result:** In progress (Awaiting verification: Docker CLI is not installed on this machine; web/API runtime also needs [TASK-006](TASK-006-api-bootstrap.md)/[TASK-007](TASK-007-web-bootstrap.md) dev scripts)
+- **Finished:** 2026-12-10
+- **Result:** Done (all three services healthy; web calls the API through the real HTTP client; both dev servers hot reload)
 
 ### Files
 | Path | Change | Purpose |
@@ -88,17 +88,19 @@ None. [TDR-019](../tdrs/TDR-019-local-infrastructure.md) already covers Docker C
 ### Verification
 | # | Acceptance criterion | Check | Result |
 |---|---|---|---|
-| 1 | Given Docker and `.env`, When `npm run db:up`, Then `db` is healthy and PostGIS responds | `docker compose config` / manual `db:up` + `SELECT postgis_version()` | Not run (Docker CLI is not installed on this machine) |
-| 2 | Given root-context images, When `npm run docker:up` after [TASK-006](TASK-006-api-bootstrap.md)/007, Then the three services start and the web app calls the API | Manual `docker compose up --build` | Not run (app dev scripts arrive with [TASK-006](TASK-006-api-bootstrap.md)/007; Docker CLI missing) |
-| 3 | Given running web/API containers, When a mounted source file changes, Then the dev server reloads | Manual edit under the bind mount | Not run (Docker CLI missing; depends on [TASK-006](TASK-006-api-bootstrap.md)/007) |
-| 4 | Given the repository, When inspected, Then no real credentials are committed | File review of `.env.example` and Compose | Pass |
+| 1 | Given Docker and `.env`, When `npm run db:up`, Then `db` is healthy and PostGIS responds | `docker compose config --quiet`, `npm run db:up`; `geoassets-db-1` reached `healthy`; `docker compose exec -T db psql -U geoassets -d geoassets -tAc "SELECT postgis_version(), current_database(), current_user;"` returned `3.7 USE_GEOS=1 USE_PROJ=1 USE_STATS=1|geoassets|geoassets`; a host connection to the mapped port `5433` returned the same PostGIS version. | Pass |
+| 2 | Given root-context images, When `npm run docker:up` after [TASK-006](TASK-006-api-bootstrap.md)/007, Then the three services start and the web app calls the API | `docker compose up --build -d` built both images from the repository root and started `db`, `api`, and `web`; all three reached `healthy`. `GET http://localhost:3000/health` returned `{"data":{"status":"ok"}}`; a headless browser loaded `/register` with RTL/Mantine markup; a temporary same-origin page used the real `shared/api/http-client.ts` against `/health` and printed `ok:ok` (removed afterwards). | Pass |
+| 3 | Given running web/API containers, When a mounted source file changes, Then the dev server reloads | Appended a temporary line to `apps/web/src/app/app.tsx`: Vite logged `hmr update /src/app/app.tsx`; appended a temporary line to `apps/api/src/main.ts`: Nest logged `File change detected. Starting incremental compilation...` and restarted. Both files were restored exactly. | Pass |
+| 4 | Given the repository, When inspected, Then no real credentials are committed | File review of `.env.example` and Compose; `.env` is ignored and untracked. | Pass |
 
-Commands run: `npx --yes js-yaml docker-compose.yml` (valid YAML), `npm run typecheck` (3 successful), `npm run lint -- --force` (4 successful, with the pending [TASK-001](TASK-001-monorepo-scaffold.md) boundaries warnings).
+Commands run: `docker compose config --quiet`, `docker compose up --build -d`, `docker compose ps`, `docker inspect --format '{{.State.Health.Status}}' ...`, `docker compose exec -T db psql ...`, host `pg` connection on `5433`, `curl` to `/health` and `/register`, headless Chrome DOM checks, a temporary browser check through the real HTTP client, temporary source edits for both watchers, `npm run typecheck`, `npm run lint -- --force`. All passed.
 
 ### Deviations
 - The original task covered PostgreSQL only. The user chose to re-scope it to the full stack (`db`, `api`, `web`) and to keep the Compose file here while deferring the web/API runtime check until [TASK-006](TASK-006-api-bootstrap.md)/[TASK-007](TASK-007-web-bootstrap.md) provide their `dev` scripts.
 - `TDR-019` was not edited because it is Approved and already covers Docker Compose for local services; no new decision was needed.
+- The host maps the database to `5433` in the untracked `.env` because a local PostgreSQL 19 already listens on `5432`; the Compose defaults and `.env.example` stay on `5432`.
+- Set `TSC_WATCHFILE`/`TSC_WATCHDIRECTORY=DynamicPriorityPolling` for the API container because TypeScript's file watcher did not see changes on the Windows bind mount otherwise.
 
 ### Follow-ups
-- After [TASK-006](TASK-006-api-bootstrap.md) and [TASK-007](TASK-007-web-bootstrap.md) are Done, run `npm run docker:up` and verify API `/health`, web-to-API connectivity, and hot reload for both containers.
-- Verify the stack on a machine with Docker Desktop installed; this machine has no Docker CLI.
+- Production images, hosting, CI, and real secrets remain out of scope (see [TDR-019](../tdrs/TDR-019-local-infrastructure.md) and deferred decisions).
+- Docker Desktop is installed and running on this machine (Docker 29.10.1, Compose v5.8.1); the stack is verified end to end.

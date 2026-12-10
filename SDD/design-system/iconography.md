@@ -1,31 +1,31 @@
 # Iconography
 
-Icon set: **Tabler Icons** (`@tabler/icons-react`), approved. Mantine natively pairs with it; it provides directional icons needed for RTL mirroring. Sizes, stroke, and colors are tokens in [tokens.md](tokens.md#4-spacing-radius-sizing).
+Icon set: **Tabler Icons** (`@tabler/icons-react`), which pairs natively with Mantine ([DS-020](README.md#ds-020), [DS-021](README.md#ds-021)).
 
 ## Sizes and style
 
-| Token | Use |
-|---|---|
-| `icon.size.sm` | Inline with caption/label text, table sort indicators |
-| `icon.size.md` | Buttons, inputs, menu items |
-| `icon.size.lg` | Section headers, empty states |
-| `icon.size.xl` | Map controls, feature highlights |
-| `icon.stroke` | Default stroke width for all UI icons |
+Use the icon component's `size` prop (or Mantine's theme icon sizing):
 
-- Use outline (stroke) icons consistently; do not mix filled and outline in the same surface.
-- Size by token only; no arbitrary icon sizes.
-- Icons inherit text color unless a state token applies (`icon.color` rules below).
+| Use | Size |
+|---|---|
+| Inline with caption/label, sort indicators | 16px |
+| Buttons, inputs, menu items | 18px |
+| Section headers, empty states | 20px |
+| Feature highlights, map controls | 24px |
+
+- Use outline (stroke) icons consistently; do not mix filled and outline on the same surface.
+- Default stroke ~1.5–2; do not scale stroke arbitrarily.
+- Icons inherit the surrounding text color unless a state color applies.
 
 ## Color
 
-| Context | Token |
+| Context | Color |
 |---|---|
-| Default with text | inherits `text.primary` / `text.secondary` |
-| Muted / decorative | `text.muted` |
-| On primary action | `text.on-primary` |
-| Danger action | `status.danger.foreground` |
-| Status | `status.<name>.icon` |
-| Selected marker | `color.map.selected` (with shape/outline, not color alone) |
+| Default with text | inherits text color |
+| Muted/decorative | Mantine `dimmed` |
+| On primary action | the filled control's label color |
+| Danger action | `red` |
+| Status | the status color (always with text) |
 
 ## RTL and mirroring
 
@@ -38,13 +38,12 @@ Mirror direction-bearing icons when the UI direction flips:
 ## Accessibility
 
 - An icon beside text is decorative (`aria-hidden`), because the text names the action.
-- An icon-only button requires an Arabic `aria-label` that names the action; a tooltip may supplement but not replace it.
-- Do not use color-only icons to convey status; pair with text/shape.
+- An icon-only button requires an Arabic `aria-label`; a tooltip supplements but never replaces it.
+- Do not use color-only icons to convey status; pair with text or shape.
 
 ## Do / Don't
 
 - Do use one icon per action and keep it consistent across screens.
-- Do use `icon.size.md` in standard buttons.
+- Do use ~18px icons in standard buttons.
 - Don't use an unfamiliar icon without a label.
-- Don't scale stroke thickness arbitrarily below `icon.stroke`.
 - Don't mirror non-directional icons.
