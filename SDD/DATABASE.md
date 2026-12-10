@@ -41,7 +41,7 @@ Legend: `||--o{` one-to-many (zero or more). The user side is optional: a `PLATF
 
 | Entity | Purpose | PRD sources |
 |---|---|---|
-| `organizations` | A tenant (customer institution) with its own isolated data. | [PRD-004](prds/PRD-004-atomic-organization-registration.md), [PRD-006](prds/PRD-006-organization-profile-fields.md), [PRD-007](prds/PRD-007-organization-name-uniqueness.md), [PRD-008](prds/PRD-008-organization-contact-email.md), [PRD-012](prds/PRD-012-organization-profile-editing.md) |
+| `organizations` | A tenant (customer institution) with its own isolated data. | [PRD-004](prds/PRD-004-atomic-organization-registration.md), [PRD-006](prds/PRD-006-organization-profile-fields.md), [PRD-007](prds/PRD-007-organization-name-uniqueness.md), [PRD-008](prds/PRD-008-organization-contact-email.md), [PRD-014](prds/PRD-014-organization-profile-editing-in-feat-002.md) |
 | `users` | An account: an Organization Admin linked to one organization, or a Platform Admin with no organization. | [PRD-001](prds/PRD-001-user-roles-and-access-scope.md), [PRD-003](prds/PRD-003-platform-admin-provisioning.md), [PRD-004](prds/PRD-004-atomic-organization-registration.md), [PRD-005](prds/PRD-005-single-organization-admin.md), [PRD-009](prds/PRD-009-user-email-uniqueness.md), [PRD-013](prds/PRD-013-password-storage-security.md) |
 
 | Relationship | Cardinality | Implemented as | Delete behavior | PRD / rule ID |
@@ -125,7 +125,7 @@ Enumerations are stored as `varchar` columns with CHECK constraints [[DB-008](#d
 | Registration checks for a duplicate organization name ([PRD-007](prds/PRD-007-organization-name-uniqueness.md)) | `ux_organizations_name_lower` | `organizations` |
 | Registration checks for a duplicate organization contact email ([PRD-008](prds/PRD-008-organization-contact-email.md)) | `ux_organizations_email_lower` | `organizations` |
 | Login / registration checks by user email ([PRD-009](prds/PRD-009-user-email-uniqueness.md)) | `ux_users_email_lower` | `users` |
-| Find the Organization Admin of an organization ([PRD-005](prds/PRD-005-single-organization-admin.md), [PRD-012](prds/PRD-012-organization-profile-editing.md)) | `ix_users_organization_id` + `ux_users_one_org_admin` | `users` |
+| Find the Organization Admin of an organization ([PRD-005](prds/PRD-005-single-organization-admin.md), [PRD-014](prds/PRD-014-organization-profile-editing-in-feat-002.md)) | `ix_users_organization_id` + `ux_users_one_org_admin` | `users` |
 | Platform Admin lists organizations ([PRD-002](prds/PRD-002-tenant-data-isolation.md)) | primary key / `created_at` (small MVP volume; add index if needed) | `organizations` |
 
 ## Data lifecycle and retention

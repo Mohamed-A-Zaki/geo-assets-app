@@ -1,6 +1,6 @@
 # PRD-012: An Organization Admin can edit their organization's name and contact email
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Related:** [PRD-006](PRD-006-organization-profile-fields.md), [PRD-007](PRD-007-organization-name-uniqueness.md), [PRD-008](PRD-008-organization-contact-email.md)

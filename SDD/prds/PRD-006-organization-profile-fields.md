@@ -3,7 +3,7 @@
 - **Status:** Approved
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
-- **Related:** [PRD-007](PRD-007-organization-name-uniqueness.md), [PRD-008](PRD-008-organization-contact-email.md), [PRD-012](PRD-012-organization-profile-editing.md)
+- **Related:** [PRD-007](PRD-007-organization-name-uniqueness.md), [PRD-008](PRD-008-organization-contact-email.md), [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)
 
 ## Context
 The spec's organization table defines a name and an email and leaves additional fields (address, phone, logo, and similar) as a deferred decision. This record fixes the MVP profile so later steps do not invent extra fields.

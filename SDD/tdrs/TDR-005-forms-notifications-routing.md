@@ -2,7 +2,7 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-10
-- **Related:** [TDR-002](TDR-002-frontend-framework-and-build.md), [TDR-003](TDR-003-ui-and-styling.md), [PRD-004](../prds/PRD-004-atomic-organization-registration.md), [PRD-006](../prds/PRD-006-organization-profile-fields.md), [PRD-012](../prds/PRD-012-organization-profile-editing.md)
+- **Related:** [TDR-002](TDR-002-frontend-framework-and-build.md), [TDR-003](TDR-003-ui-and-styling.md), [PRD-004](../prds/PRD-004-atomic-organization-registration.md), [PRD-006](../prds/PRD-006-organization-profile-fields.md), [PRD-014](../prds/PRD-014-organization-profile-editing-in-feat-002.md)
 
 ## Context
 The web app needs client-side routing with protected routes, forms with client-side validation, and user-facing success/error notifications. The spec fixes React Router for navigation, `@mantine/form` for forms, and `@mantine/notifications` for notifications. This decision records these three pieces of app plumbing, which work together in the React app shell.

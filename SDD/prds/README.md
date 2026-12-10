@@ -17,8 +17,9 @@ Each record is one product decision, approved or still pending. Every PRD names 
 | [PRD-009](PRD-009-user-email-uniqueness.md) | A user's login email is unique across the platform | Approved | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Case-insensitive platform-wide uniqueness. |
 | [PRD-010](PRD-010-password-strength.md) | Registration passwords must be at least 8 characters with all character classes | Approved | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Min 8 plus uppercase, lowercase, digit, symbol. |
 | [PRD-011](PRD-011-email-verification.md) | The MVP requires no email verification at registration | Approved | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Login immediately after registration. |
-| [PRD-012](PRD-012-organization-profile-editing.md) | An Organization Admin can edit their organization's name and contact email | Approved | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Edits respect the uniqueness rules. |
+| [PRD-012](PRD-012-organization-profile-editing.md) | An Organization Admin can edit their organization's name and contact email | Superseded by [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md) | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Moved to [FEAT-002](../features/FEAT-002-authentication-and-roles.md) delivery ([PRD-014](PRD-014-organization-profile-editing-in-feat-002.md)). |
 | [PRD-013](PRD-013-password-storage-security.md) | Passwords are stored only as a hash and never returned | Approved | [FEAT-001](../features/FEAT-001-organizations-and-registration.md) | Hash only; never returned or logged. |
+| [PRD-014](PRD-014-organization-profile-editing-in-feat-002.md) | Organization profile editing is delivered with authentication in [FEAT-002](../features/FEAT-002-authentication-and-roles.md) | Approved | [FEAT-002](../features/FEAT-002-authentication-and-roles.md) | Same edit behavior as [PRD-012](PRD-012-organization-profile-editing.md), delivered after auth exists. |
 
 ## Not approved (pending)
 
