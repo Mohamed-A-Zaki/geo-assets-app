@@ -1,6 +1,6 @@
 # TASK-015: Remove the `@/*` alias from the API
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Fix
@@ -49,3 +49,31 @@ Remove the `@/*` path alias from `apps/api/tsconfig.json`, leaving the API on re
 
 ## Spec changes
 [ARCH-021](../ARCHITECTURE.md#arch-021) supersedes [ARCH-006](../ARCHITECTURE.md#arch-006) for the API scope: the web keeps `@/*` → `src/*`; the API uses relative imports only.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `apps/api/tsconfig.json` | Modified | Removed the unused `@/*` path mapping; removed the now-empty `compilerOptions` (How step 1). |
+| `SDD/tasks/TASK-015-remove-api-path-alias.md` | Modified | Status, claim, and this record. |
+| `SDD/tasks/README.md` | Modified | Index status. |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given `apps/api/tsconfig.json`, When inspected, Then it has no `@/*` path mapping. | Read `apps/api/tsconfig.json`; only `$schema`, `extends`, and `include` remain. | Pass |
+| 2 | Given a temporary API file importing `@/main.js`, When `npm run typecheck -w @geo/api` runs, Then TypeScript cannot resolve the module. | Created `apps/api/src/__alias_check__.ts` with `import '@/main.js';`; command exited 2 with `TS2882: Cannot find module or type declarations for side-effect import of '@/main.js'`; file deleted. | Pass |
+| 3 | Given the current API sources, When `npm run typecheck` and `npm run build` run, Then both exit 0. | Both commands exited 0. | Pass |
+
+Commands run: `npm run typecheck -w @geo/api` (failed as expected with `TS2882`, exit 2); `npm run typecheck` (exit 0); `npm run build` (exit 0). No `@/` imports were found in `apps/api/src` or `apps/api/test`.
+
+### Deviations
+- None. `compilerOptions` was removed because it became empty, as the How allows.
+
+### Follow-ups
+- None.

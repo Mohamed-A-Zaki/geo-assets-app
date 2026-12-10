@@ -1,6 +1,6 @@
 # TDR-003: Use Mantine v9 with Tailwind CSS v4 for UI and styling
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-021](TDR-021-design-system-integration.md)
 - **Date:** 2026-12-10
 - **Related:** [TDR-002](TDR-002-frontend-framework-and-build.md), [PRD-001](../prds/PRD-001-user-roles-and-access-scope.md), [PRD-002](../prds/PRD-002-tenant-data-isolation.md)
 

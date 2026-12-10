@@ -1,6 +1,6 @@
 # TASK-014: Enforce the backend layer matrix in the ESLint boundaries
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Fix
@@ -40,3 +40,29 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `packages/config/eslint/index.mjs` | Modified | Added `api-common` → `api-database` and `api-database` → `api-common` disallow policies. |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a file under `apps/api/src/common/`, When it imports from `apps/api/src/database/` and is linted, Then ESLint reports `boundaries/dependencies` and exits 1 | Created `apps/api/src/common/__review__.ts` importing `../database/database-options.js`; `npx eslint apps/api/src/common/__review__.ts apps/api/src/database/__review__.ts` reported `Dependencies to elements of type "api-database" are not allowed in elements of type "api-common"` (`boundaries/dependencies`, policy index 6) and exited 1. | Pass |
+| 2 | Given a file under `apps/api/src/database/`, When it imports from `apps/api/src/common/` and is linted, Then ESLint reports `boundaries/dependencies` and exits 1 | Created `apps/api/src/database/__review__.ts` importing `../common/health/health.module.js`; the same command reported `Dependencies to elements of type "api-common" are not allowed in elements of type "api-database"` (`boundaries/dependencies`, policy index 9) and exited 1. | Pass |
+| 3 | Given the allowed edges, When the repository is linted, Then `npm run lint` exits 0 | `npm run lint` completed 5/5 packages successfully with exit 0. `npm run typecheck` (4/4) and `npm test` (8 API + 6 web) also passed. | Pass |
+
+Commands run: `npx eslint apps/api/src/common/__review__.ts apps/api/src/database/__review__.ts` (2 expected errors, exit 1), `npm run lint`, `npm run typecheck`, `npm test`. The temporary fixture files were deleted after the check.
+
+### Deviations
+- None.
+
+### Follow-ups
+- None. Module-to-module enforcement remains out of scope until feature modules exist, as recorded in the task.

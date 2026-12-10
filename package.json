@@ -16,13 +16,18 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:coverage": "turbo run test -- --coverage",
+    "test:ui": "turbo run test:ui",
+    "test:e2e": "turbo run test:e2e",
+    "test:e2e:ui": "turbo run test:e2e:ui",
+    "test:coverage": "turbo run test:coverage",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
-    "db:logs": "docker compose logs -f db"
+    "db:logs": "docker compose logs -f db",
+    "db:seed:platform-admin": "npm run db:seed:platform-admin -w @geo/api",
+    "pgadmin:up": "docker compose --profile tools up -d pgadmin"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

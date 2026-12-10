@@ -7,7 +7,8 @@ import importPlugin from 'eslint-plugin-import';
 const rootPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const boundariesElements = [
-  { type: 'feature', pattern: '**/src/features/*/**', capture: ['feature'] },
+  // Capture names map positionally to the wildcards in the pattern; only `feature` is consumed by policies.
+  { type: 'feature', pattern: '**/src/features/*/**', capture: ['root', 'feature', 'internal'] },
   { type: 'app', pattern: '**/src/app/**' },
   { type: 'shared', pattern: '**/src/shared/**' },
   { type: 'api-module', pattern: '**/src/modules/*/**', capture: ['module'] },
@@ -24,6 +25,7 @@ const elementTypes = (...types) => ({ element: { types } });
 
 const app = element('app');
 const feature = element('feature');
+const featureWithCapture = { element: { type: 'feature', captured: { feature: '*' } } };
 const shared = element('shared');
 const designSystem = element('design-system');
 const sharedTypes = element('shared-types');
@@ -65,13 +67,25 @@ export default tseslint.config(
           default: 'allow',
           policies: [
             { from: feature, disallow: { to: app } },
-            { from: feature, disallow: { to: feature } },
+            {
+              from: featureWithCapture,
+              disallow: {
+                to: {
+                  element: {
+                    type: 'feature',
+                    captured: { feature: '!{{ from.element.captured.feature }}' },
+                  },
+                },
+              },
+            },
             { from: shared, disallow: { to: elementTypes('app', 'feature') } },
             { from: designSystem, disallow: { to: elementTypes('app', 'feature', 'shared') } },
             { from: sharedTypes, disallow: { to: elementTypes('app', 'feature', 'shared', 'design-system') } },
             { from: element('api-common'), disallow: { to: element('api-module') } },
+            { from: element('api-common'), disallow: { to: element('api-database') } },
             { from: element('api-config'), disallow: { to: elementTypes('api-module', 'api-common', 'api-database') } },
             { from: element('api-database'), disallow: { to: element('api-module') } },
+            { from: element('api-database'), disallow: { to: element('api-common') } },
           ],
         },
       ],

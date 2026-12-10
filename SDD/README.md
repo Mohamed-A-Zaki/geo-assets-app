@@ -12,11 +12,11 @@ Features + PRDs -> TDRs -> Database Design -> Design System -> Architecture -> T
 | # | Step | Output | Items | Approved | Not approved | Blocked | Gate |
 |---|---|---|---|---|---|---|---|
 | 1 | PRDs | [`prds/README.md`](prds/README.md) | 14 | 13 | 0 | 0 | passed |
-| 2 | TDRs | [`tdrs/README.md`](tdrs/README.md) | 20 | 20 | 0 | 0 | passed |
+| 2 | TDRs | [`tdrs/README.md`](tdrs/README.md) | 21 | 20 | 0 | 0 | passed |
 | 3 | Database Design | [`DATABASE.md`](DATABASE.md) | 12 | 12 | 0 | 0 | passed |
-| 4 | Design System | [`design-system/README.md`](design-system/README.md) | 39 | 39 | 0 | 0 | passed |
-| 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 21 | 20 | 0 | 0 | passed |
-| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 15 | 11 ready / 2 done | 0 | 0 | passed |
+| 4 | Design System | [`design-system/README.md`](design-system/README.md) | 45 | 16 | 0 | 0 | passed |
+| 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 22 | 20 | 0 | 0 | passed |
+| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 17 | 0 ready / 15 done | 0 | 0 | passed |
 | 7 | Implementation | code at the project root | - | - | - | - | tracked per task in [`tasks/README.md`](tasks/README.md) |
 
 | Epic | Status | Features done/total |
@@ -28,7 +28,7 @@ Features + PRDs -> TDRs -> Database Design -> Design System -> Architecture -> T
 
 | Feature | Status | PRDs | Tasks done/total | Next |
 |---|---|---|---|---|
-| FEAT-001 Organizations & Registration | Building | 9/9 | 2/15 | implement TASK-003 |
+| FEAT-001 Organizations & Registration | Building | 9/9 | 15/15 | ready for Done |
 | FEAT-002 Authentication & Roles | Specifying | 1/1 | 0/0 | ready for Designing |
 | FEAT-003 Categories | Planned later | 0/0 | 0/0 | start specifying (write its PRDs) |
 | FEAT-004 Assets | Planned later | 0/0 | 0/0 | start specifying (write its PRDs) |

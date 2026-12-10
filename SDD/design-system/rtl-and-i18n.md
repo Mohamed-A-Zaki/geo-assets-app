@@ -1,61 +1,52 @@
-# RTL and i18n
+# RTL and internationalization
 
-The MVP is **Arabic-only** and RTL-first (project specification §6.7). There is no English UI or language switcher. Values are tokens in [tokens.md](tokens.md).
+The MVP is **Arabic-only, RTL-first** ([DS-025](README.md#ds-025), [DS-026](README.md#ds-026), [DS-045](README.md#ds-045)). The layout is built for RTL from the start and is LTR-ready later.
 
-## Document setup
+## Document and providers
 
-- `<html lang="ar" dir="rtl">` at the root, not on a sub-section.
-- Mantine: wrap the app in `DirectionProvider` with `initialDirection="rtl"`.
-- Locale for user-facing numbers/dates: `ar-EG`.
-- Tailwind: use logical utilities when available; otherwise CSS logical properties.
+```html
+<html lang="ar" dir="rtl">
+```
 
-## Logical properties
+```tsx
+import { DirectionProvider } from '@mantine/core';
 
-- Use `margin-inline-start/end`, `padding-inline-start/end`, `inset-inline-start/end`, `border-inline-*`, `text-align: start`.
-- Never use `left`/`right` for layout, positioning, or icons in shared components.
-- Directional icons mirror; non-directional icons do not (see [iconography.md](iconography.md#rtl-and-mirroring)).
+<DirectionProvider initialDirection="rtl">
+  <MantineProvider theme={theme} defaultColorScheme="light">
+    {/* app */}
+  </MantineProvider>
+</DirectionProvider>
+```
 
-## What mirrors
+- Set `dir="rtl"` on the document and provide Mantine's `DirectionProvider`.
+- Use logical Tailwind utilities: `ms-*`/`me-*`, `ps-*`/`pe-*`, `start-*`/`end-*`, `text-start`/`text-end`, `border-s`/`border-e`.
+- Avoid `left`/`right`, `ml-*`/`mr-*`, `pl-*`/`pr-*` in product UI; use logical equivalents.
 
-- Sidebar on the start side, active indicator on the start edge, collapse control.
-- Menus, drawers, modals, tabs, breadcrumbs, pagination, form icons, empty/loading layouts.
-- Arrows/chevrons and other directional glyphs.
+## Locale
 
-## What does not mirror
+- User-facing locale: `ar-EG` for numbers, dates, plurals.
+- Technical values (emails, URLs, IDs, coordinates, codes, API values) stay Latin and `dir="ltr"`; add `dir="ltr"` on an isolating element or use `unicode-bidi: isolate`.
+- Leaflet and the map are geographic and must not be mirrored.
+- Do not hard-code Arabic strings in components; centralize copy so it can be tuned and later translated.
 
-- The map, its tiles, marker positions, and geographic data.
-- Longitude/latitude order; GeoJSON stays `[longitude, latitude]`.
-- Logos, clocks, media controls, checkmarks, plus/minus, numeric values.
-- The physical meaning of left/right on a compass.
+## Bidirectional text
 
-## LTR isolation
+- Keep a space around inline Latin tokens inside Arabic sentences.
+- Use `dir="ltr"` on `<bdi>`/spans for emails, URLs, file names, UUIDs, and coordinates.
+- Test mixed Arabic/Latin lines, especially form errors and table cells.
 
-Render these as `dir="ltr"` (or an isolating element) inside RTL text:
+## Directional icons
 
-- Email addresses, URLs, domains.
-- Asset codes, UUIDs, API keys.
-- Coordinates and numeric ranges.
-- Code snippets and file paths.
-- Phone numbers.
+Mirror directional icons when the UI flips; never mirror non-directional icons, media, or the map ([iconography.md](iconography.md)).
 
-Do not insert raw Latin tokens into Arabic sentences without isolation; bidi reordering can break them.
+## Future LTR
 
-## Numbers, dates, coordinates
-
-- User-facing numbers/dates use the `ar-EG` locale.
-- Coordinates are displayed readably but exchanged as GeoJSON `[longitude, latitude]`.
-- Do not swap latitude/longitude or reverse coordinate order for RTL.
-
-## Text expansion
-
-- Arabic labels can be longer than English equivalents; allow wrapping and avoid fixed-width text containers.
-- Do not uppercase Arabic; casing applies to Latin acronyms only.
-- Keep a space around inline Latin technical values.
+- Use logical properties everywhere so a future `dir="ltr"` switch needs no layout edits.
+- Keep direction-dependent assets (arrows, chevrons) swappable via the icon mirroring list.
 
 ## Do / Don't
 
-- Do design every component RTL-first and test it in RTL.
-- Do isolate emails, IDs, and coordinates.
-- Don't mirror the map or swap coordinates.
-- Don't use `left`/`right` in shared components.
-- Don't mix English UI strings into the MVP.
+- Do set `lang`/`dir` and `DirectionProvider` at the root.
+- Do use logical spacing and border utilities.
+- Don't mirror the map or geographic data.
+- Don't place raw Latin IDs inside Arabic text without LTR isolation.

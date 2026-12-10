@@ -63,6 +63,51 @@ Hot reload uses bind mounts for `apps/api`, `apps/web`, and `packages/`; edit th
 
 To remove the database volume as well: `docker compose down -v`.
 
+### Platform Admin seed
+
+The Platform Admin is provisioned only by an explicit seed step, never through public registration.
+
+Set these values in your local `.env` (never commit real credentials):
+
+```bash
+PLATFORM_ADMIN_NAME=Platform Admin
+PLATFORM_ADMIN_EMAIL=admin@example.com
+PLATFORM_ADMIN_PASSWORD=change-me
+```
+
+Replace `change-me` with a real password; the placeholder fails validation on purpose. The password must be at least 8 characters and include uppercase, lowercase, digit, and symbol characters. Then run:
+
+```bash
+npm run db:seed:platform-admin
+```
+
+The seed builds the API, hashes the password with Argon2id, and creates one `PLATFORM_ADMIN` with no organization. Running it again with the same email skips the existing account; it never logs the password or hash.
+
+### pgAdmin (optional)
+
+pgAdmin is optional and is not part of the default stack: `npm run docker:up` starts only `db`, `api`, and `web`.
+
+If your `.env` predates this section, add the three `PGADMIN_*` values from `.env.example` first. Then start pgAdmin with:
+
+```bash
+npm run pgadmin:up
+```
+
+Open http://localhost:5050 and sign in with `PGADMIN_DEFAULT_EMAIL` and `PGADMIN_DEFAULT_PASSWORD` from `.env`. The `GeoAssets local` server is preconfigured with host `db`, port `5432`, maintenance database `DATABASE_NAME`, and username `DATABASE_USER`; pgAdmin prompts once for the database password (use `DATABASE_PASSWORD`). The password is not stored in Compose or in the generated `servers.json`.
+
+Stop it with:
+
+```bash
+docker compose --profile tools stop pgadmin
+```
+
+The `pgadmin_data` volume keeps pgAdmin's state across restarts. To reset only that volume:
+
+```bash
+docker compose --profile tools rm -sf pgadmin
+docker volume rm geoassets_pgadmin_data
+```
+
 ### Notes
 - The Dockerfiles use the repository root as the build context so they can install the npm workspaces once and reuse the shared `packages/` configuration.
 - Web and API images start the workspace `dev` scripts. Those scripts arrive with tasks TASK-006 and TASK-007, so the database container is the only one that can be exercised before those tasks are Done.

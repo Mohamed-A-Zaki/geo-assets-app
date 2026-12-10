@@ -1,11 +1,11 @@
 # Architecture
 
 ## Purpose and inputs
-This file defines where every kind of file lives in GeoAssets, how files are named, and who is allowed to depend on whom, for **[FEAT-001](features/FEAT-001-organizations-and-registration.md) Organizations & Registration** and the project-wide structure it introduces. It follows the approved technical decisions ([TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) … [TDR-020](tdrs/TDR-020-api-documentation.md)), the product rules ([PRD-001](prds/PRD-001-user-roles-and-access-scope.md) … [PRD-013](prds/PRD-013-password-storage-security.md)), the data model ([DATABASE.md](DATABASE.md), [DB-001](DATABASE.md#db-001) … [DB-012](DATABASE.md#db-012)), and the design system ([design-system/README.md](design-system/README.md), [DS-036](design-system/README.md#ds-036) / [DS-037](design-system/README.md#ds-037)). All required inputs exist; no rule is Blocked and no section is omitted.
+This file defines where every kind of file lives in GeoAssets, how files are named, and who is allowed to depend on whom, for **[FEAT-001](features/FEAT-001-organizations-and-registration.md) Organizations & Registration** and the project-wide structure it introduces. It follows the approved technical decisions ([TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) … [TDR-021](tdrs/TDR-021-design-system-integration.md)), the product rules ([PRD-001](prds/PRD-001-user-roles-and-access-scope.md) … [PRD-013](prds/PRD-013-password-storage-security.md)), the data model ([DATABASE.md](DATABASE.md), [DB-001](DATABASE.md#db-001) … [DB-012](DATABASE.md#db-012)), and the design system ([design-system/README.md](design-system/README.md), [DS-040](design-system/README.md#ds-040) / [DS-042](design-system/README.md#ds-042) / [DS-045](design-system/README.md#ds-045)). All required inputs exist; no rule is Blocked and no section is omitted.
 
 ## Architecture at a glance
 - **Style:** a Turborepo monorepo (npm Workspaces) with a **feature-first + shared** frontend and **NestJS feature modules** backend, with strictly one-way dependencies and no cycles [[ARCH-001](#arch-001), [ARCH-002](#arch-002), [ARCH-010](#arch-010)].
-- **Stack (from TDRs):** React + Vite SPA ([TDR-002](tdrs/TDR-002-frontend-framework-and-build.md)) with Mantine v9 + Tailwind v4 ([TDR-003](tdrs/TDR-003-ui-and-styling.md)), TanStack Query + Zustand ([TDR-004](tdrs/TDR-004-state-management.md)), React Router + Mantine Form + Notifications ([TDR-005](tdrs/TDR-005-forms-notifications-routing.md)), Leaflet ([TDR-006](tdrs/TDR-006-maps.md)); NestJS 12 ESM ([TDR-008](tdrs/TDR-008-backend-framework.md)) REST ([TDR-009](tdrs/TDR-009-api-style.md)) + TypeORM ([TDR-010](tdrs/TDR-010-orm.md)) + PostgreSQL/PostGIS ([TDR-011](tdrs/TDR-011-database.md)) + migrations ([TDR-012](tdrs/TDR-012-migrations.md)) + class-validator ([TDR-013](tdrs/TDR-013-backend-validation.md)) + JWT ([TDR-015](tdrs/TDR-015-authentication.md)) + Swagger ([TDR-020](tdrs/TDR-020-api-documentation.md)).
+- **Stack (from TDRs):** React + Vite SPA ([TDR-002](tdrs/TDR-002-frontend-framework-and-build.md)) with Mantine v9 + Tailwind v4 via `tailwind-preset-mantine` ([TDR-021](tdrs/TDR-021-design-system-integration.md)), TanStack Query + Zustand ([TDR-004](tdrs/TDR-004-state-management.md)), React Router + Mantine Form + Notifications ([TDR-005](tdrs/TDR-005-forms-notifications-routing.md)), Leaflet ([TDR-006](tdrs/TDR-006-maps.md)); NestJS 12 ESM ([TDR-008](tdrs/TDR-008-backend-framework.md)) REST ([TDR-009](tdrs/TDR-009-api-style.md)) + TypeORM ([TDR-010](tdrs/TDR-010-orm.md)) + PostgreSQL/PostGIS ([TDR-011](tdrs/TDR-011-database.md)) + migrations ([TDR-012](tdrs/TDR-012-migrations.md)) + class-validator ([TDR-013](tdrs/TDR-013-backend-validation.md)) + JWT ([TDR-015](tdrs/TDR-015-authentication.md)) + Swagger ([TDR-020](tdrs/TDR-020-api-documentation.md)).
 - **Key principles:**
   - Features are vertical slices; a feature never imports another feature — cross-feature composition happens in `app/` [[ARCH-003](#arch-003)].
   - Business/data logic lives in custom hooks; UI files stay presentational [[ARCH-005](#arch-005)].
@@ -21,7 +21,7 @@ geoassets/
 │   ├── web/                     # React + Vite SPA (TDR-002) [ARCH-002]
 │   └── api/                     # NestJS 12 ESM REST API (TDR-008) [ARCH-010]
 ├── packages/
-│   ├── design-system/           # Meridian tokens, Mantine theme, Tailwind bridge, base components [ARCH-014]
+│   ├── design-system/           # thin Mantine theme + tailwind-preset-mantine stylesheet [ARCH-022]
 │   ├── shared-types/            # neutral API/domain types shared by web and api (TDR-001) [ARCH-015]
 │   └── config/                  # shared tsconfig, eslint (incl. boundaries), prettier, turbo presets [ARCH-015]
 ├── SDD/                         # specs and plan only, never code
@@ -87,10 +87,11 @@ apps/api/
 ### Shared packages
 ```text
 packages/design-system/
-├── tokens/                      # token JSON source of truth (DS-028 / DS-036)
-├── theme/                       # Mantine createTheme + cssVariablesResolver (DS-036)
-├── styles/                      # --geo-* CSS variables + Tailwind @theme bridge (DS-037)
-└── src/                         # base UI components (Mantine wrappers) [ARCH-014]
+├── src/
+│   ├── theme.ts                 # Mantine createTheme: blue primary, Tajawal, defaultRadius (DS-041/DS-042)
+│   ├── styles.css               # imports the preset all-in-one stylesheet once (DS-040)
+│   └── index.ts                 # exports the theme
+└── README.md                    # wiring notes; no wrappers or token pipeline [ARCH-022]
 packages/shared-types/           # framework-neutral request/response/domain types [ARCH-015]
 packages/config/                 # tsconfig/eslint/prettier/turbo base configs [ARCH-015]
 ```
@@ -98,7 +99,7 @@ packages/config/                 # tsconfig/eslint/prettier/turbo base configs [
 ## Domain map
 | Domain | PRDs | Data ([`DATABASE.md`](DATABASE.md)) | Module path | Key UI components (design system) | Rule |
 |---|---|---|---|---|---|
-| Organizations & registration | [PRD-004](prds/PRD-004-atomic-organization-registration.md), [PRD-006](prds/PRD-006-organization-profile-fields.md), [PRD-007](prds/PRD-007-organization-name-uniqueness.md), [PRD-008](prds/PRD-008-organization-contact-email.md), [PRD-014](prds/PRD-014-organization-profile-editing-in-feat-002.md) | `organizations` ([DB-002](DATABASE.md#db-002)) | `apps/web/src/features/organizations/` + `apps/api/src/modules/organizations/` | registration form, profile form (Input, PasswordInput, Button, Card, Alert) | [ARCH-002](#arch-002) |
+| Organizations & registration | [PRD-004](prds/PRD-004-atomic-organization-registration.md), [PRD-006](prds/PRD-006-organization-profile-fields.md), [PRD-007](prds/PRD-007-organization-name-uniqueness.md), [PRD-008](prds/PRD-008-organization-contact-email.md), [PRD-014](prds/PRD-014-organization-profile-editing-in-feat-002.md) | `organizations` ([DB-002](DATABASE.md#db-002)) | `apps/web/src/features/organizations/` + `apps/api/src/modules/organizations/` | registration form, profile form (Mantine TextInput, PasswordInput, Button, Card, Alert) | [ARCH-002](#arch-002) |
 | Accounts, roles & admin provisioning | [PRD-001](prds/PRD-001-user-roles-and-access-scope.md), [PRD-003](prds/PRD-003-platform-admin-provisioning.md), [PRD-005](prds/PRD-005-single-organization-admin.md), [PRD-009](prds/PRD-009-user-email-uniqueness.md), [PRD-013](prds/PRD-013-password-storage-security.md) | `users` ([DB-003](DATABASE.md#db-003)) | `apps/web/src/features/organizations/` (registration) + `apps/api/src/modules/users/` | account fields in registration form; Platform Admin via seed (no UI) | [ARCH-002](#arch-002) |
 | Tenant isolation (project-wide) | [PRD-002](prds/PRD-002-tenant-data-isolation.md) | all organization-scoped rows | `apps/api/src/common/` + per-module services | None | [ARCH-013](#arch-013) |
 
@@ -110,7 +111,7 @@ Later features (authentication, categories, assets, map, dashboards, platform ov
 - **app** — composition root: providers, router, app shell. The only layer allowed to combine features.
 - **features** — vertical slices, one domain each.
 - **shared** — cross-feature infrastructure (http client, query client, global UI store, generic components/hooks/lib).
-- **design-system** (`@geo/design-system`) — tokens, theme, and base UI components.
+- **design-system** (`@geo/design-system`) — the thin Mantine theme and the preset all-in-one stylesheet; no base components.
 - **shared-types** (`@geo/shared-types`) — framework-neutral types (leaf).
 
 Dependency matrix (rows import from columns). ✅ allowed, ❌ forbidden:
@@ -202,15 +203,16 @@ Schema details are never restated here; link [DATABASE.md](DATABASE.md) and its 
 ## Design-system placement
 | Artifact | Location | Who may import it | Rule |
 |---|---|---|---|
-| Tokens and theme config | `packages/design-system/{tokens,theme}` | all frontend code | [ARCH-014](#arch-014) |
-| Tailwind `@theme` bridge and `--geo-*` CSS | `packages/design-system/styles/` | imported once in `apps/web/src/main.tsx` | [ARCH-014](#arch-014) |
-| Base UI components (Mantine wrappers) | `packages/design-system/src/` | `shared/` and [`features/`](features/README.md) | [ARCH-014](#arch-014) |
-| Composed generic components | `apps/web/src/shared/components/` | [`features/`](features/README.md), `app/` | [ARCH-014](#arch-014) |
-| Feature components | `apps/web/src/features/<domain>/components/` | within the same feature only | [ARCH-014](#arch-014) |
-| Icons and assets | `@tabler/icons-react` via an icon wrapper in `packages/design-system` | all frontend code | [ARCH-014](#arch-014) |
-| RTL / i18n | `DirectionProvider` in `apps/web/src/app/providers.tsx`; locale helpers in `shared/lib/` | `app/`, `shared/`, [`features/`](features/README.md) | [ARCH-014](#arch-014) |
+| Mantine theme (`createTheme`) | `packages/design-system/src/theme.ts` | all frontend code | [ARCH-022](#arch-022) |
+| Preset all-in-one stylesheet (`tailwind-preset-mantine`) | `packages/design-system/src/styles.css` | imported once in `apps/web/src/main.tsx` | [ARCH-022](#arch-022) |
+| App provider (`MantineProvider`, `DirectionProvider`) | `apps/web/src/app/providers.tsx` | `app/` | [ARCH-022](#arch-022) |
+| UI components | `@mantine/core` (and Mantine packages) directly | `app/`, `shared/`, [`features/`](features/README.md) | [ARCH-022](#arch-022) |
+| Composed generic components | `apps/web/src/shared/components/` | [`features/`](features/README.md), `app/` | [ARCH-022](#arch-022) |
+| Feature components | `apps/web/src/features/<domain>/components/` | within the same feature only | [ARCH-022](#arch-022) |
+| Icons and assets | `@tabler/icons-react` directly | all frontend code | [ARCH-022](#arch-022) |
+| RTL / i18n | `DirectionProvider` in `apps/web/src/app/providers.tsx`; locale helpers in `shared/lib/` | `app/`, `shared/`, [`features/`](features/README.md) | [ARCH-022](#arch-022) |
 
-Token values and component specs live in the design system ([DS-036](design-system/README.md#ds-036) / [DS-037](design-system/README.md#ds-037)) and are never duplicated.
+The Mantine theme and Mantine's defaults own every design value; the preset's all-in-one stylesheet aliases Tailwind utilities to the runtime Mantine variables. No `--geo-*` layer, generated stylesheet, token-generation script, or wrapper components exist ([DS-040](design-system/README.md#ds-040), [DS-043](design-system/README.md#ds-043)).
 
 ## Naming conventions
 **Frontend** follows these exact rules:
@@ -263,7 +265,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | New table/entity | entity in `database/entities/` + migration in `database/migrations/` | `config/` |
 | Cross-cutting guard/filter | `apps/api/src/common/<kind>/` | `config/` |
 | Shared API/domain type | `packages/shared-types/` | nothing app-specific |
-| Design token / theme | `packages/design-system/{tokens,theme,styles}` | `shared-types` |
+| Design value / theme | `packages/design-system/src/theme.ts` | `shared-types` |
 
 ## Enforcement
 | Rule family | How it is checked |
@@ -291,7 +293,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | <a id="arch-011"></a>ARCH-011 | Backend module anatomy: module/controller/service/dto/repositories + optional public `index.ts` | Derived | Approved | Derived from [TDR-008](tdrs/TDR-008-backend-framework.md); no options were offered | [TDR-008](tdrs/TDR-008-backend-framework.md) | 2026-12-10 |
 | <a id="arch-012"></a>ARCH-012 | Data layer: entities/migrations/seeds in `database/`, DTOs per module, repositories per module | Derived | Approved | Derived from [TDR-010](tdrs/TDR-010-orm.md), [TDR-012](tdrs/TDR-012-migrations.md) and [DATABASE.md](DATABASE.md); no options were offered | [TDR-010](tdrs/TDR-010-orm.md), [TDR-012](tdrs/TDR-012-migrations.md) | 2026-12-10 |
 | <a id="arch-013"></a>ARCH-013 | Atomic writes run in service-layer transactions; tenant scoping is in the service layer from the token | Derived | Approved | Derived from [PRD-004](prds/PRD-004-atomic-organization-registration.md) and [PRD-002](prds/PRD-002-tenant-data-isolation.md); no options were offered | [PRD-002](prds/PRD-002-tenant-data-isolation.md), [PRD-004](prds/PRD-004-atomic-organization-registration.md) | 2026-12-10 |
-| <a id="arch-014"></a>ARCH-014 | Design system: tokens/theme/styles/base components in `packages/design-system`; composed/feature components in web | Derived | Approved | Derived from [TDR-003](tdrs/TDR-003-ui-and-styling.md), [DS-036](design-system/README.md#ds-036), [DS-037](design-system/README.md#ds-037); no options were offered | [TDR-003](tdrs/TDR-003-ui-and-styling.md) | 2026-12-10 |
+| <a id="arch-014"></a>ARCH-014 | Design system: tokens/theme/styles/base components in `packages/design-system`; composed/feature components in web | Derived | Superseded by [ARCH-022](#arch-022) | Derived from [TDR-003](tdrs/TDR-003-ui-and-styling.md), [DS-036](design-system/README.md#ds-036), [DS-037](design-system/README.md#ds-037); no options were offered | [TDR-003](tdrs/TDR-003-ui-and-styling.md) | 2026-12-10 |
 | <a id="arch-015"></a>ARCH-015 | Shared frontend/backend-neutral types live in `packages/shared-types`; config/lint presets in `packages/config` | Default | Approved | Assumed default (`@geo/*` scope), confirmed by the user in the summary | [TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) | 2026-12-10 |
 | <a id="arch-016"></a>ARCH-016 | Tests are colocated `*.test.ts(x)`; Playwright in `e2e/*.spec.ts`; API Supertest `*.e2e.test.ts`; web exposes `test:ui` (Vitest UI) and `test:e2e:ui` (Playwright UI) | Derived | Approved | Derived from [TDR-007](tdrs/TDR-007-frontend-testing.md), [TDR-014](tdrs/TDR-014-backend-testing.md) and the user's UI-script requirement; no options were offered | [TDR-007](tdrs/TDR-007-frontend-testing.md), [TDR-014](tdrs/TDR-014-backend-testing.md) | 2026-12-10 |
 | <a id="arch-017"></a>ARCH-017 | Swagger/OpenAPI is set up in `apps/api/src/main.ts`, generating the contract from controllers/DTOs | Derived | Approved | Derived from [TDR-020](tdrs/TDR-020-api-documentation.md); no options were offered | [TDR-020](tdrs/TDR-020-api-documentation.md) | 2026-12-10 |
@@ -299,6 +301,7 @@ Data names (tables, columns) are pointers only: snake_case per [DB-012](DATABASE
 | <a id="arch-019"></a>ARCH-019 | Barrel policy: only a feature's public `index.ts`; no deep cross-feature imports; no root-barrel re-exports | Default | Approved | Assumed default, confirmed by the user in the summary | [ARCH-003](#arch-003) | 2026-12-10 |
 | <a id="arch-020"></a>ARCH-020 | Structure changes are new ARCH decisions that supersede the old one; code is promoted to `shared/` only when used by more than one feature | Default | Approved | Assumed default, confirmed by the user in the summary | [ARCH-002](#arch-002) | 2026-12-10 |
 | <a id="arch-021"></a>ARCH-021 | Path aliases: web keeps `@/*` → `src/*` (Vite resolve); the API uses relative imports only (no `@/*`) | Open | Approved | A ⭐✅ Web-only `@/` + relative API; B Keep API `@/` + runtime resolver; C Not decided yet | [ARCH-006](#arch-006), [TDR-001](tdrs/TDR-001-monorepo-and-tooling.md) | 2026-12-10 |
+| <a id="arch-022"></a>ARCH-022 | Design system: a thin Mantine theme + the preset all-in-one stylesheet in `packages/design-system`; Mantine components used directly; no token pipeline or wrappers | Derived | Approved | Derived from [TDR-021](tdrs/TDR-021-design-system-integration.md), [DS-040](design-system/README.md#ds-040), [DS-043](design-system/README.md#ds-043); no options were offered | [TDR-021](tdrs/TDR-021-design-system-integration.md) | 2026-12-10 |
 
 ## Pending (Not approved / Blocked)
 None. All architecture decisions for this step are Approved.

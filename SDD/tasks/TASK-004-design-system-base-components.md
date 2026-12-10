@@ -1,34 +1,29 @@
-# TASK-004: Provide the base form and feedback components for registration screens
+# TASK-004: Design-system base-component wrappers (cancelled)
 
-- **Status:** Ready
+- **Status:** Cancelled
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Build
 - **Depends on:** [TASK-003](TASK-003-design-system-foundation.md)
 - **Blocked by:** None
-- **Sources:** [TDR-003](../tdrs/TDR-003-ui-and-styling.md), [ARCH-014](../ARCHITECTURE.md#arch-014), [DS-029](../design-system/README.md#ds-029), [DS-030](../design-system/README.md#ds-030), [DS-031](../design-system/README.md#ds-031), [DS-032](../design-system/README.md#ds-032), [DS-033](../design-system/README.md#ds-033), [DS-034](../design-system/README.md#ds-034), design-system/components
-- **Touches:** `packages/design-system/src/components/`, `packages/design-system/src/index.ts`
+- **Sources:** [TDR-021](../tdrs/TDR-021-design-system-integration.md), [ARCH-022](../ARCHITECTURE.md#arch-022), [DS-043](../design-system/README.md#ds-043)
+- **Touches:** `packages/design-system/src/components/`
 - **Thread:** None
 - **Issue:** [#16](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/16)
 
 ## What
-Wrap the Mantine controls the registration screen needs into token-driven, typed design-system components.
+Cancelled. Mantine already provides `TextInput`, `PasswordInput`, `Button`, `Card`, and `Alert` with accessible behavior, so the approved design system ships **no wrapper components** ([DS-043](../design-system/README.md#ds-043)). Screens use `@mantine/core` directly.
 
-**Out of scope:** the registration page composition ([TASK-012](TASK-012-registration-page.md)); the rest of the component library, which later features will add.
+**Superseded by the design-system rework:** [TASK-003](TASK-003-design-system-foundation.md) removes the old `packages/design-system/src/components/` wrappers and migrates the registration page to `@mantine/core`.
 
 ## Why
-[ARCH-014](../ARCHITECTURE.md#arch-014) puts reusable base components in `packages/design-system` and composed feature components in the feature folder, so the registration page must build on these primitives. [TDR-003](../tdrs/TDR-003-ui-and-styling.md) fixes Mantine as the base.
+[TDR-021](../tdrs/TDR-021-design-system-integration.md) supersedes the previous styling decision and [DS-043](../design-system/README.md#ds-043) records the user's choice to rely on Mantine's components instead of custom wrappers. [ARCH-022](../ARCHITECTURE.md#arch-022) places only the theme and stylesheet in `packages/design-system`.
 
 ## How
-1. Create `packages/design-system/src/components/` wrappers for `Input`, `PasswordInput`, `Button`, `Card`, and `Alert`, each wrapping the Mantine component and forwarding refs and props.
-2. Style them only through theme tokens (no hard-coded colors) and keep them presentational with no data fetching.
-3. Export all components and their prop types from `packages/design-system/src/index.ts`.
-4. Add accessible defaults (labels via callers, `aria-invalid` on error, disabled behavior) and confirm RTL rendering.
+Not applicable; the task is cancelled. No wrapper components will be built. [TASK-003](TASK-003-design-system-foundation.md) removes the previously created wrappers and updates consumers to import from `@mantine/core` directly.
 
 ## Acceptance criteria
-- **Given** a form imports `Input` and `Button`, **When** it renders with labels, **Then** each control exposes an accessible name and role.
-- **Given** `Input` receives an error message, **When** it renders, **Then** it shows the error text and error styling from the tokens.
-- **Given** a `Button` is disabled, **When** the user clicks it, **Then** its click handler does not fire.
+Not applicable; a cancelled task has no acceptance criteria. The replacement work is verified by [TASK-003](TASK-003-design-system-foundation.md).
 
 ## Blockers
 - None.
@@ -37,7 +32,13 @@ Wrap the Mantine controls the registration screen needs into token-driven, typed
 - None.
 
 ## Planning decisions
-Fully determined by the Approved specs listed in Sources; no options were offered.
+No options were offered. The task is cancelled because [DS-043](../design-system/README.md#ds-043) uses Mantine components directly.
 
 ## Spec changes
-None.
+None. [TDR-021](../tdrs/TDR-021-design-system-integration.md) and [DS-043](../design-system/README.md#ds-043) already define the no-wrapper design system; this task records the cancellation.
+
+## Cancellation record
+- **Cancelled:** 2026-12-10
+- **Reason:** No wrapper layer is needed; Mantine components are used directly.
+- **Handled by:** [TASK-003](TASK-003-design-system-foundation.md) (removes the wrappers, updates consumers, and loads Tajawal).
+- **History:** The earlier implementation (wrappers around `TextInput`, `PasswordInput`, `Button`, `Card`, `Alert`) is kept only in git history and must not be restored.

@@ -8,7 +8,7 @@ Each record is one technical decision, approved or pending. Records reference th
 |---|---|---|---|
 | [TDR-001](TDR-001-monorepo-and-tooling.md) | Use a Turborepo monorepo with npm Workspaces | Approved | Turborepo + npm Workspaces + Node/TypeScript. |
 | [TDR-002](TDR-002-frontend-framework-and-build.md) | Build the frontend with React, Vite, and TypeScript | Approved | React SPA on Vite, TypeScript. |
-| [TDR-003](TDR-003-ui-and-styling.md) | Use Mantine v9 with Tailwind CSS v4 for UI and styling | Approved | Mantine v9 + Tailwind v4 via tailwind-preset-mantine. |
+| [TDR-003](TDR-003-ui-and-styling.md) | Use Mantine v9 with Tailwind CSS v4 for UI and styling | Superseded by [TDR-021](TDR-021-design-system-integration.md) | Mantine v9 + Tailwind v4 via tailwind-preset-mantine. |
 | [TDR-004](TDR-004-state-management.md) | Use TanStack Query for server state and Zustand for client state | Approved | Server data in TanStack Query; UI state in Zustand. |
 | [TDR-005](TDR-005-forms-notifications-routing.md) | Use React Router, Mantine Form, and Mantine Notifications | Approved | Routing, forms, and notifications plumbing. |
 | [TDR-006](TDR-006-maps.md) | Use Leaflet and React Leaflet for the interactive map | Approved | Leaflet + React Leaflet; OSM tiles in dev. |
@@ -26,6 +26,7 @@ Each record is one technical decision, approved or pending. Records reference th
 | [TDR-018](TDR-018-api-response-format.md) | Use a consistent JSON envelope for success and error responses | Approved | `{ data }` / `{ error: { code, message, details } }`. |
 | [TDR-019](TDR-019-local-infrastructure.md) | Run local infrastructure with Docker Compose | Approved | Docker Compose with PostgreSQL + PostGIS. |
 | [TDR-020](TDR-020-api-documentation.md) | Document the REST API with Swagger (OpenAPI) | Approved | Swagger/OpenAPI via `@nestjs/swagger`; gated in production. |
+| [TDR-021](TDR-021-design-system-integration.md) | Use the Mantine theme plus Tailwind via tailwind-preset-mantine as the whole design system | Approved | Thin Mantine theme + generated stylesheet; no `--geo-*` layer or wrappers. |
 
 ## Stack at a glance
 
@@ -34,7 +35,7 @@ Each record is one technical decision, approved or pending. Records reference th
 | Repository & task runner | Turborepo + npm Workspaces | [TDR-001](TDR-001-monorepo-and-tooling.md) |
 | Language | TypeScript (strict) | [TDR-001](TDR-001-monorepo-and-tooling.md) |
 | Frontend build | React + Vite | [TDR-002](TDR-002-frontend-framework-and-build.md) |
-| UI & styling | Mantine v9 + Tailwind CSS v4 (tailwind-preset-mantine) | [TDR-003](TDR-003-ui-and-styling.md) |
+| UI & styling | Mantine v9 + Tailwind CSS v4 (tailwind-preset-mantine) | [TDR-021](TDR-021-design-system-integration.md) |
 | State | TanStack Query + Zustand | [TDR-004](TDR-004-state-management.md) |
 | Forms / notifications / routing | Mantine Form, Mantine Notifications, React Router | [TDR-005](TDR-005-forms-notifications-routing.md) |
 | Maps | Leaflet + React Leaflet | [TDR-006](TDR-006-maps.md) |

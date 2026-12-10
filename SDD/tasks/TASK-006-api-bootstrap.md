@@ -1,6 +1,6 @@
 # TASK-006: Bootstrap the NestJS API with config, validation, envelope, TypeORM, Swagger, and health
 
-- **Status:** In progress
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** [FEAT-001](../features/FEAT-001-organizations-and-registration.md)
 - **Kind:** Build
@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [TDR-008](../tdrs/TDR-008-backend-framework.md), [TDR-009](../tdrs/TDR-009-api-style.md), [TDR-010](../tdrs/TDR-010-orm.md), [TDR-013](../tdrs/TDR-013-backend-validation.md), [TDR-018](../tdrs/TDR-018-api-response-format.md), [TDR-020](../tdrs/TDR-020-api-documentation.md), [ARCH-010](../ARCHITECTURE.md#arch-010), [ARCH-011](../ARCHITECTURE.md#arch-011), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-018](../ARCHITECTURE.md#arch-018)
 - **Touches:** `apps/api/src/main.ts`, `apps/api/src/app.module.ts`, `apps/api/src/config/`, `apps/api/src/common/`, `apps/api/src/database/`, `apps/api/.env.example`
-- **Thread:** main
+- **Thread:** None
 - **Issue:** [#18](https://github.com/Mohamed-A-Zaki/geo-assets-app/issues/18)
 
 ## What
@@ -49,7 +49,7 @@ None.
 
 - **Started:** 2026-12-10
 - **Finished:** Not finished
-- **Result:** In progress (Awaiting verification: HTTP `GET /health` against a reachable PostgreSQL; Docker CLI and local database credentials are unavailable on this machine)
+- **Result:** Done (verified over HTTP against the Docker Compose PostgreSQL + PostGIS database)
 
 ### Files
 | Path | Change | Purpose |
@@ -60,7 +60,7 @@ None.
 | `apps/api/.env.example` | Created | Placeholder API/database/Swagger settings. |
 | `apps/api/src/main.ts` | Created | ESM bootstrap: validation pipe, filter, CORS, Swagger, listen. |
 | `apps/api/src/app.module.ts` | Created | Config, TypeORM, and health wiring. |
-| `apps/api/src/config/env.validation.ts` | Created | Fail-fast environment validation. |
+| `apps/api/src/config/env.validation.ts` | Created | Environment validation that exits early on missing values. |
 | `apps/api/src/config/app-config.service.ts` | Created | Typed configuration accessors. |
 | `apps/api/src/config/app-config.module.ts` | Created | Global `ConfigModule` setup. |
 | `apps/api/src/database/database-options.ts` | Created | TypeORM DataSource options from config. |
@@ -74,17 +74,19 @@ None.
 ### Verification
 | # | Acceptance criterion | Check | Result |
 |---|---|---|---|
-| 1 | Valid env, API starts, `GET /health` returns 200 in the success envelope | `HealthController.check()` returns `{"data":{"status":"ok"}}`; full HTTP start not run (no reachable database) | Partial: handler pass, HTTP start not run |
-| 2 | Unknown body field rejected with 400 and field errors | `createValidationPipe().transform({ name: 123, extra: 'x' }, ...)` returned `VALIDATION_ERROR` with `field: "extra"` and `field: "name"` details; filter wraps it as `{ error: ... }` | Pass |
-| 3 | Production without the docs flag disables Swagger UI | `validateEnvironment` gave `SWAGGER_ENABLED=true` for development and `false` for production; `main.ts` only mounts `/docs` when true | Pass |
+| 1 | Valid env, API starts, `GET /health` returns 200 in the success envelope | Ran the built API against the Compose PostGIS database: `GET /health` returned `200` with `{"data":{"status":"ok"}}`; the development Swagger document at `/docs-json` returned `200` with title `GeoAssets API`. | Pass |
+| 2 | Unknown body field rejected with 400 and field errors | A temporary Nest module with a `@IsString()` DTO, the real global `ValidationPipe`, and the real `AllExceptionsFilter` received `POST /things` with `{ name: 123, extra: "x" }`; it returned `400` with `code: "VALIDATION_ERROR"` and `details` fields `extra,name`. Temporary module removed and the API rebuilt. | Pass |
+| 3 | Production without the docs flag disables Swagger UI | Started the built API with `NODE_ENV=production` and no `SWAGGER_ENABLED`; `/health` returned `200`, while `/docs` and `/docs-json` returned `404`. | Pass |
 
-Commands run: `npm run build -w @geo/api` (pass), `npm run typecheck -w @geo/api` (pass), `npm run lint -w @geo/api` (pass with the pending [TASK-001](TASK-001-monorepo-scaffold.md) boundaries warnings), `node apps/api/dist/main.js` without `DATABASE_HOST` (fail-fast exit 1), plus the health/validation/filter checks above.
+Commands run: `npm run build -w @geo/api` (pass), `npm run typecheck -w @geo/api` (pass), `npm run lint -w @geo/api` (pass), `node apps/api/dist/main.js` in development and production modes, `curl /health` / `/docs-json` / `/docs`, a temporary HTTP validation DTO check (removed), plus the earlier fail-fast missing-env check. All passed.
 
 ### Deviations
 - The health module lives at `apps/api/src/common/health/` because it is infrastructure, not a domain module.
+- The local machine also runs PostgreSQL 19 on host port `5432`, so the Compose database host port was moved to `5433` in the untracked `.env`; the container still uses `5432` internally and the committed defaults/README are unchanged.
 - `@nestjs/schematics` is pinned to `12.0.0`; `12.0.17` requires Node `^24.15.0` while this machine runs `24.14.0`. `@nestjs/cli` still pulls a newer transitive schematics that emits an engine warning, but `nest build` succeeds.
 - TypeORM resolved to `1.1.4` (the current `latest`), matching the `@nestjs/typeorm` peer range.
 
 ### Follow-ups
-- Start the API against the [TASK-005](TASK-005-local-infrastructure.md) database and verify the real `GET /health` response; then add a `test:e2e` case in [TASK-008](TASK-008-testing-setup.md).
+- Add `test:e2e` cases for `/health`, DTO validation, and Swagger gating in [TASK-008](TASK-008-testing-setup.md).
 - Wire entities/migrations and the CLI DataSource use in [TASK-009](TASK-009-organizations-users-schema.md).
+- The remaining [TASK-005](TASK-005-local-infrastructure.md) full-stack and hot-reload checks need the web `dev` script from [TASK-007](TASK-007-web-bootstrap.md).

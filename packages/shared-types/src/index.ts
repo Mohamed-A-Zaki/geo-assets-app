@@ -21,17 +21,6 @@ export interface ApiError {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
-export interface PaginationMeta {
-  page: number;
-  pageSize: number;
-  total: number;
-}
-
-export interface PaginatedData<T> {
-  data: T[];
-  meta: PaginationMeta;
-}
-
 export interface OrganizationSummary {
   id: string;
   name: string;

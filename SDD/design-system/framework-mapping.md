@@ -1,69 +1,108 @@
 # Framework mapping
 
-How Meridian tokens map onto **Mantine v9** and **Tailwind CSS v4** (via `tailwind-preset-mantine` v4), both approved in [TDR-003](../tdrs/TDR-003-ui-and-styling.md). This document defines the mapping; no CSS, JSON, or TypeScript is written by the design-system step (implementation is a later task).
+How the design system is wired in **React + Vite + TypeScript**, following the `tailwind-preset-mantine` and Fontsource documentation ([TDR-021](../tdrs/TDR-021-design-system-integration.md), [DS-040](README.md#ds-040)). The build tool is Vite ([TDR-002](../tdrs/TDR-002-frontend-framework-and-build.md)); the Vite integration of the preset is used as documented.
 
-## Sources of truth
+## Dependencies
 
-- Values: [tokens.md](tokens.md).
-- UI/styling stack: [TDR-003](../tdrs/TDR-003-ui-and-styling.md).
-- Target code layout: the project specification's `packages/design-system/` tree (token JSON -> CSS + Mantine theme); code is produced in a later Build task, not here.
+```sh
+# UI + utilities
+npm install @mantine/core @mantine/hooks @mantine/form
+npm install @tabler/icons-react
+npm install @fontsource/tajawal
 
-## Mantine v9 theme
+# Styling
+npm install tailwindcss @tailwindcss/vite
+npm install tailwind-preset-mantine
+```
 
-Use `createTheme` and pass it to `MantineProvider`.
+The preset v4 targets Tailwind v4 + Mantine v7/v8/v9.
 
-| Meridian family | Mantine theme key | Mapping |
-|---|---|---|
-| Color scales | `colors` | `teal`, `blue`, `amber`, `success`, `warning`, `danger`, `gray` tuples built from the 50…900 steps (10 values, index 0-9) |
-| Primary action | `primaryColor: 'teal'`, `primaryShade: { light: 6, dark: 6 }` | Step 600 is Deep Teal; same filled color in both schemes |
-| Fixed neutrals | `white`, `black` | `color.neutral.surface`, `color.neutral.ink` |
-| Fonts | `fontFamily`, `fontFamilyMonospace`, `headings` | `font.family.ui`, `font.family.mono`, heading sizes/weights |
-| Type sizes | `fontSizes` | `font.size.*` converted to rem |
-| Spacing | `spacing` | `space.*` (xs/sm/md/lg/xl + custom keys) |
-| Radius | `radius`, `defaultRadius` | `radius.sm/md/lg/xl`; default `radius.md` |
-| Shadows | `shadows` | `shadow.0..3` (dark variants via scheme-aware values) |
-| Breakpoints | `breakpoints` | `breakpoint.xs..xl` |
-| Component defaults | `components` | `Button`, `ActionIcon`, `TextInput`, `PasswordInput`, `Select`, `Checkbox`, `Switch`, `Table`, `Card`, `Badge`, `Modal`, `Tabs`, `Anchor`, `Alert`, `AppShell`, `NavLink`, `Pagination` use `*.extend({ defaultProps, styles })` with component tokens |
-| Extra values | `other` | z-index layers, density, target sizes, semantic maps |
-| Scheme | `defaultColorScheme: 'light'` | Light default; dark tokens ready; no user toggle in the MVP |
+## 1. Theme (single value source)
 
-**Semantic tokens as CSS variables:** use Mantine's `cssVariablesResolver` to emit `--geo-*` variables for the semantic and component tokens, once for light and once for dark (`[data-mantine-color-scheme="dark"]`). Mantine’s own `--mantine-*` variables stay the runtime source for its components; `--geo-*` exposes Meridian semantics to custom CSS and Tailwind.
+`packages/design-system/src/theme.ts`:
 
-**Shade mapping:** the 10-value tuple is `[50,100,200,300,400,500,600,700,800,900]`. `primaryShade` is index `6` (step 600) for both schemes. This keeps the fixed Deep Teal step (`color.signature.deep-teal`) as the filled primary color in light and dark.
+```ts
+import { createTheme } from '@mantine/core';
 
-## Tailwind CSS v4
+export const theme = createTheme({
+  primaryColor: 'blue',
+  primaryShade: { light: 8, dark: 6 },
+  defaultRadius: 'md',
+  fontFamily: "'Tajawal', sans-serif",
+});
 
-- Use the `tailwind-preset-mantine` v4 **Vite integration** (`vite` plugin with `input` pointing at the Mantine theme source) to generate the merged stylesheet from `createTheme`; the preset v4 requires a runtime on Node `>=22.15.0` (verify at setup).
-- Import the generated stylesheet once, then Meridian `@theme` aliases. Do not import `@mantine/core/styles.layer.css` again (the preset includes it).
-- Add a `@theme` block that binds Tailwind tokens to Meridian CSS variables, e.g. `--color-canvas: var(--geo-background-canvas)`, `--color-text-primary: var(--geo-text-primary)`, `--spacing-4: var(--geo-space-4)`, `--radius-md: var(--geo-radius-md)`, `--shadow-1: var(--geo-shadow-1)`, `--font-ui: var(--geo-font-family-ui)`.
-- Tailwind’s generated palette aliases (`--color-teal-600` etc.) come from the preset and the Mantine theme; do not redefine the same palette in Tailwind by hand.
-- Configuration is CSS-first (`@theme`); a `tailwind.config.ts` is only an optional compatibility shim, never the source of values.
-- Mantine owns component behavior; Tailwind owns layout/flex/grid/spacing/responsive utilities and custom styling.
+export default theme;
+```
 
-## Import order
+This is the only place design values are set. See [tokens.md](tokens.md).
 
-1. Tailwind base/theme layers as set up by the preset.
-2. Mantine core styles (included by `tailwind-preset-mantine`; do not duplicate).
-3. The generated `mantine-theme.css` from the preset v4 Vite integration.
-4. Meridian `@theme` aliases (`tailwind.theme.css`).
-5. Additional Mantine package styles (`@mantine/notifications/styles.layer.css`, etc.) after the layer declaration.
+## 2. Import the preset's all-in-one stylesheet
 
-## What cannot be expressed
+`packages/design-system/src/styles.css`:
 
-- Leaflet markers/tiles are not Mantine components: style `divIcon` and map controls with `--geo-*` variables + the component tokens (`asset-marker.*`, `map-control.*`).
-- Mantine’s variant resolver expects a 10-shade color tuple; Meridian’s generated 50…900 scale maps 1:1, but extra steps (e.g. neutral `350`, `450`) are not usable through `color` prop variants — use CSS/`styles` for those.
-- Some Mantine internals set their own variables; override through `components.*` (`styles`/`defaultProps`) or the documented Styles API, not global CSS overrides.
-- Dark basemap tiles are not specified; map tokens are scheme-independent and dark mode is not exposed in the MVP.
+```css
+@import 'tailwind-preset-mantine';
 
-## Override strategy
+/* Additional Mantine package styles go after the preset, as its docs describe. */
+@import '@mantine/notifications/styles.layer.css';
+```
 
-1. Theme key (color, spacing, radius, shadow) — preferred.
-2. `theme.components.<Component>.extend({ defaultProps, styles })` — for component behavior.
-3. `className` with Meridian Tailwind utilities — last resort for layout only.
-4. Never hard-code a raw value; if a token is missing, add a DS decision.
+- This is the preset's recommended all-in-one import: it includes Tailwind's theme, preflight, and utilities, Mantine's core styles, and the Mantine-derived Tailwind aliases.
+- Do not also import `@mantine/core/styles.css` or `tailwindcss`.
+- `MantineProvider` applies the custom theme at runtime, so the current overrides (blue primary, shade 8/6, Tajawal, radius `md`) need no generated stylesheet or Vite plugin.
+- If the theme later adds custom keys (custom colors, spacing, or breakpoints), add the `tailwind-preset-mantine/vite` plugin, generate the stylesheet, and import that instead.
 
-## Version notes
+## 3. Import the stylesheet once
 
-- Mantine v9: `createTheme`, 10 shades per color, `primaryShade` 0-9 or `{light, dark}`, `components` with `Component.extend`, `cssVariablesResolver`.
-- `tailwind-preset-mantine` v4: build-time theme generation, Vite/PostCSS plugin, `standalone` output for pages without `MantineProvider`; Node `>=22.15.0`.
-- Verify exact package versions at implementation; report any API drift as a new DS/TDR decision rather than silently diverging.
+App entry `apps/web/src/main.tsx`:
+
+```ts
+import '@fontsource/tajawal/400.css';
+import '@fontsource/tajawal/500.css';
+import '@fontsource/tajawal/700.css';
+
+import '@geo/design-system/styles.css';
+
+// then render
+```
+
+- Import order: font CSS first, then the design-system stylesheet, then app-specific CSS.
+- Additional Mantine package styles belong after the preset; they are grouped in `styles.css` above.
+
+## 4. MantineProvider (RTL + theme)
+
+`apps/web/src/app/providers.tsx`:
+
+```tsx
+import { MantineProvider, DirectionProvider } from '@mantine/core';
+import { theme } from '@geo/design-system';
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <DirectionProvider initialDirection="rtl">
+      <MantineProvider theme={theme} defaultColorScheme="light">
+        {children}
+      </MantineProvider>
+    </DirectionProvider>
+  );
+}
+```
+
+- `DirectionProvider` is required for RTL ([rtl-and-i18n.md](rtl-and-i18n.md)).
+- Notifications/Modals providers are added where those features are used, with their styles imported once.
+
+## 5. Font loading
+
+The Fontsource weight CSS imports above are the documented way to load Tajawal; Fontsource already declares the unicode-range faces and Vite emits the files. Do not hand-import `@fontsource/tajawal/files/*.woff2?url` or add manual preload links. Do not load fonts from a third-party CDN.
+
+## Boundaries
+
+- `packages/design-system` exports the Mantine `theme` (and the stylesheet); it contains **no** wrapper components.
+- `apps/web` renders `MantineProvider`, imports fonts and the stylesheet, and uses `@mantine/core` directly.
+- Do not create a second CSS entry point or a `--geo-*` layer.
+
+## Alternatives (rejected by TDR-021)
+
+- PostCSS integration instead of Vite: valid per the docs, but the project uses Vite; the Vite plugin is preferred.
+- CLI fallback (`npx tailwind-preset-mantine <theme>`): only if the plugin is unavailable.
+- A custom `@theme` bridged to `--geo-*`: superseded ([DS-036](README.md#ds-036), [DS-037](README.md#ds-037)).
