@@ -1,59 +1,71 @@
 # Typography
 
-Arabic-first, RTL-first typography. The UI font is **Tajawal** ([DS-011](README.md#ds-011)); technical values use a system monospace stack. Everything is expressed through the Mantine theme (`fontFamily`, `fontFamilyMonospace`) and Mantine's default type scale ([DS-042](README.md#ds-042), [DS-044](README.md#ds-044)).
+All values live in `tokens.md`. This file explains font roles and usage; it does not define values.
 
-## Families
+## Font families
 
-| Role | Theme key | Notes |
+| Role | Token | Notes |
 |---|---|---|
-| UI (Arabic + Latin) | `fontFamily` | **Tajawal**, then system fallbacks. Covers headings, body, buttons, tables, forms. |
-| Mono (codes, IDs, coordinates) | `fontFamilyMonospace` | System monospace stack; always rendered with `dir="ltr"`. |
+| Arabic UI | `font.family.arabic` | Tajawal, with Noto Sans Arabic and system fallbacks. |
+| English UI | `font.family.latin` | Roboto, with system fallbacks. |
+| Technical values | `font.family.mono` | Roboto Mono for asset numbers, coordinates, and tokens. |
+
+The interface switches family by language: `html[lang="ar"]` uses the Arabic stack and `html[lang="en"]` uses the Latin stack. Both stacks share the same weights and sizes, so switching language does not change layout rhythm.
 
 ## Type scale
 
-Use Mantine's default scale; do not define a custom scale:
+The scale uses a 1.2 ratio on a base of `font.size.md`.
 
-- Sizes: `xs`, `sm`, `md`, `lg`, `xl` (components) and headings `h1`–`h6`.
-- Default body size: `md`.
-- Weights: regular, medium (labels/emphasis), bold (headings). Tajawal has no 600; do not fake it.
-- Line heights: Mantine defaults; keep generous line height for Arabic diacritics.
+| Token | Role |
+|---|---|
+| `font.size.xs` | Captions, helper text, badges, table meta. |
+| `font.size.sm` | Labels, secondary text, table cells, default button text. |
+| `font.size.md` | Body text, inputs, default reading size. |
+| `font.size.lg` | Lead paragraphs, section subtitles. |
+| `font.size.xl` | Card titles and level-5 headings. |
+| `font.size.2xl` | Level-4 headings and prominent values. |
+| `font.size.3xl` | Level-3 headings and dashboard stat values. |
+| `font.size.4xl` | Level-2 headings. |
+| `font.size.5xl` | Level-1 page titles on wide screens. |
 
-## Loading Tajawal with Fontsource
+## Weights
 
-Self-host the font through `@fontsource/tajawal`; do not use a runtime third-party font CDN. Follow the Fontsource usage documentation:
+| Token | Use |
+|---|---|
+| `font.weight.regular` | Body text, table cells, inputs, long descriptions. |
+| `font.weight.medium` | Labels, buttons, navigation items, table headers, emphasis. |
+| `font.weight.bold` | Page titles, section headings, stat values. |
 
-1. Install the package in the web app:
-   ```sh
-   npm install @fontsource/tajawal
-   ```
-2. Import the weight stylesheets you use in the app entry (`apps/web/src/main.tsx`), before the application styles:
-   ```ts
-   import '@fontsource/tajawal/400.css';
-   import '@fontsource/tajawal/500.css';
-   import '@fontsource/tajawal/700.css';
-   ```
-3. Do not hand-import `@fontsource/tajawal/files/*.woff2?url` or build manual `<link rel="preload">` links; Fontsource's CSS already declares the unicode-range faces and Vite emits the font files. Add preloads only if a later decision calls for them.
-4. Set `fontFamily: 'Tajawal, system-ui, …'` in the Mantine theme so Mantine components and Tailwind `font-sans` resolve to the same family.
+## Line heights
 
-Font loading belongs to the design-system task ([TASK-003](../tasks/TASK-003-design-system-foundation.md)), not a separate task ([DS-044](README.md#ds-044)).
+| Token | Use |
+|---|---|
+| `font.lineHeight.tight` | Large headings and stat values. |
+| `font.lineHeight.snug` | Section headings and card titles. |
+| `font.lineHeight.normal` | Default body text, labels, controls. |
+| `font.lineHeight.relaxed` | Long descriptions and help text. |
+| `font.lineHeight.loose` | Arabic body text where the script needs more vertical room. |
 
-## Arabic and mixed text
+## Arabic typography
 
-- No letter-spacing for Arabic.
-- Use the `ar-EG` locale for user-facing numbers and dates; keep technical values (IDs, coordinates, codes) in Latin digits with `dir="ltr"`.
-- Keep a space around inline Latin tokens; test mixed Arabic/Latin lines.
-- Do not uppercase Arabic; casing applies to Latin acronyms only.
+- Use Tajawal at weights 400, 500, and 700 only; do not synthesize other weights.
+- Never add letter spacing to Arabic text; connected script breaks visually.
+- Do not use all-caps for Arabic; it has no effect and looks wrong.
+- Prefer `font.lineHeight.relaxed` or `font.lineHeight.loose` for paragraphs longer than two lines.
+- Keep Latin-script values (emails, asset numbers, coordinates) in the Latin or mono stack and mark them left-to-right.
+- Use the Arabic comma and question mark in Arabic copy, not the Latin forms.
 
-## Mono usage
+## Latin typography
 
-- Use `fontFamilyMonospace` for UUIDs, asset codes, coordinates, API values, and code.
-- Wrap these values in `dir="ltr"` (or an isolating element) so bidirectional text cannot reorder them.
-- Coordinates are shown readably; GeoJSON exchange keeps `[longitude, latitude]`.
+- Use Roboto at weights 400, 500, and 700.
+- Headings use `font.lineHeight.tight`; body uses `font.lineHeight.normal`.
+- Avoid letter spacing except for very small uppercase labels, which the product does not use.
 
-## Do / Don't
+## Do and don't
 
-- Do use one weight step for emphasis, not three.
-- Do keep headings short; Arabic headings expand, so allow wrapping.
-- Don't use monospace for normal Arabic prose.
-- Don't stretch or condense Tajawal.
-- Don't add a custom type scale.
+- **Do** use one page title per screen at `font.size.3xl` or `font.size.4xl`.
+- **Do** keep body text at `font.size.md` and never below `font.size.sm` for reading.
+- **Do** use the mono stack for asset numbers so digits align in tables.
+- **Don't** use more than three weights on one screen.
+- **Don't** use color alone to create hierarchy; pair size and weight with color.
+- **Don't** hard-code a font family or size; use the tokens.

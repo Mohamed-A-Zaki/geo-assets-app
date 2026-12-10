@@ -1,48 +1,62 @@
-# Shape and elevation
+# Shape and Elevation
 
-Shape and elevation use Mantine's defaults with a soft, minimal feel: `defaultRadius: 'md'` and light shadows ([DS-042](README.md#ds-042)).
+All values live in `tokens.md`. This file explains how to use radius, borders, shadows, and layers; it does not define values.
 
 ## Radius
 
-Mantine radius keys: `xs`, `sm`, `md`, `lg`, `xl`.
+The system uses a small radius for a calm, official feel.
 
-| Use | Radius |
+| Token | Use |
 |---|---|
-| Inputs, buttons, selects (default) | `md` (`defaultRadius`) |
-| Cards and panels | `lg` |
-| Badges / pills | `xl` or `xl`/pill |
-| Circular icon buttons | `xl` + circular (`radius="xl"`) |
+| `radius.xs` | Badges and tiny chips when a square shape is needed. |
+| `radius.sm` | Buttons, inputs, selects, pagination, navigation items. |
+| `radius.md` | Toasts, popups, small panels. |
+| `radius.lg` | Cards, modals, image dropzone. |
+| `radius.xl` | Large feature panels only. |
+| `radius.full` | Status badges, pills, avatars. |
 
-Do not mix radii inside one component. A control uses `md`; a card uses `lg`.
+Never mix radii inside one component. A card uses `radius.lg` throughout; its inner controls still use `radius.sm`.
 
 ## Borders
 
-- Prefer a 1px neutral border over a shadow to separate surfaces (minimal look).
-- Use Tailwind `border` / Mantine `withBorder` where appropriate.
-- Interactive controls must keep a visible border or focus ring that meets UI contrast ([accessibility.md](accessibility.md)).
+- `border.width.thin` is the default border for inputs, cards, table dividers, and separators.
+- `border.width.thick` is reserved for focus rings and strong emphasis.
+- Borders use `color.border.default`; strong borders use `color.border.strong`.
+- Elevation never replaces a border on data surfaces; use both for clear separation.
 
-## Elevation
+## Shadows
 
-Use Mantine shadow keys (`xs`, `sm`, `md`, `lg`, `xl`).
+Shadows are subtle and always paired with a border.
 
-| Use | Shadow |
+| Token | Use |
 |---|---|
-| Flat surfaces, tables, page sections | none or `xs` |
-| Cards, small dropdowns | `sm` |
-| Popovers, select menus, floating controls | `md` |
-| Modals, drawers, toasts | `lg`/`xl` |
+| `shadow.0` | Flat surfaces inside a card. |
+| `shadow.1` | Default cards and stat cards. |
+| `shadow.2` | Dropdowns, menus, popovers, sticky headers. |
+| `shadow.3` | Modals, dialogs, toasts. |
+| `shadow.4` | Only for the topmost overlay in a stack; avoid stacking. |
 
-- One elevation per element; do not stack shadows.
-- Do not add colored shadows.
-- In dark mode, lean on surface steps and borders rather than deep shadows.
+Dark mode uses stronger shadows because surfaces are darker; the shadow tokens already encode the scheme.
 
-## Layers
+## Z-index layers
 
-Use Mantine's z-index handling for its own overlays; do not add a parallel z-index scale. For custom fixed elements, use Tailwind's `z-*` utilities consistently and keep overlays above content but below Mantine modals/notifications.
+| Token | Use |
+|---|---|
+| `zIndex.base` | Page content. |
+| `zIndex.sticky` | Sticky table headers and page action bars. |
+| `zIndex.dropdown` | Menus, selects, popovers. |
+| `zIndex.overlay` | Modal backdrop and drawer overlay. |
+| `zIndex.modal` | Modal and drawer content. |
+| `zIndex.toast` | Notifications. |
+| `zIndex.tooltip` | Tooltips above everything. |
 
-## Do / Don't
+Never invent a z-index; use the layer tokens.
 
-- Do use border separation for a calm, minimal surface.
-- Do raise dialogs above a Mantine overlay and restore focus on close.
-- Don't use pill radius on rectangular cards.
-- Don't deepen shadows for hover; change border/background instead.
+## Do and don't
+
+- **Do** use `radius.sm` for controls and `radius.lg` for containers.
+- **Do** use a border plus `shadow.1` for cards.
+- **Do** keep modal shadows at `shadow.3` and avoid nested modals.
+- **Don't** use large radius on data tables or form inputs.
+- **Don't** use heavy shadows for decoration.
+- **Don't** stack more than two elevation levels in one region.

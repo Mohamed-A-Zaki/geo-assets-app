@@ -63,26 +63,6 @@ Hot reload uses bind mounts for `apps/api`, `apps/web`, and `packages/`; edit th
 
 To remove the database volume as well: `docker compose down -v`.
 
-### Platform Admin seed
-
-The Platform Admin is provisioned only by an explicit seed step, never through public registration.
-
-Set these values in your local `.env` (never commit real credentials):
-
-```bash
-PLATFORM_ADMIN_NAME=Platform Admin
-PLATFORM_ADMIN_EMAIL=admin@example.com
-PLATFORM_ADMIN_PASSWORD=change-me
-```
-
-Replace `change-me` with a real password; the placeholder fails validation on purpose. The password must be at least 8 characters and include uppercase, lowercase, digit, and symbol characters. Then run:
-
-```bash
-npm run db:seed:platform-admin
-```
-
-The seed builds the API, hashes the password with Argon2id, and creates one `PLATFORM_ADMIN` with no organization. Running it again with the same email skips the existing account; it never logs the password or hash.
-
 ### pgAdmin (optional)
 
 pgAdmin is optional and is not part of the default stack: `npm run docker:up` starts only `db`, `api`, and `web`.
@@ -110,6 +90,6 @@ docker volume rm geoassets_pgadmin_data
 
 ### Notes
 - The Dockerfiles use the repository root as the build context so they can install the npm workspaces once and reuse the shared `packages/` configuration.
-- Web and API images start the workspace `dev` scripts. Those scripts arrive with tasks TASK-006 and TASK-007, so the database container is the only one that can be exercised before those tasks are Done.
-- The `api` healthcheck calls `/health`, which is added by TASK-006.
+- Web and API images start the workspace `dev` scripts.
+- The `api` healthcheck calls `/health`.
 - Do not put real credentials in `.env.example`; it contains placeholders only.

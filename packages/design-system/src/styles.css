@@ -1,10 +1,78 @@
 /*
- * All-in-one import, as tailwind-preset-mantine recommends:
- * Tailwind theme/preflight/utilities, Mantine core styles, and the
- * Mantine-derived Tailwind aliases. Do not import Tailwind or Mantine core
- * styles again.
+ * Meridian global styles. The generated `theme.css` (from `theme.ts`) brings
+ * Tailwind, Mantine core styles, and the theme-derived Tailwind aliases.
+ * Do not import Tailwind or Mantine core styles again.
  */
-@import "tailwind-preset-mantine";
-
-/* Additional Mantine package styles go after the preset, as its docs describe. */
+@import "./theme.css";
 @import "@mantine/notifications/styles.layer.css";
+
+/* Map and data-visualization tokens as Tailwind color utilities. */
+@theme inline {
+  --color-map-water: var(--geo-color-map-water);
+  --color-map-land: var(--geo-color-map-land);
+  --color-map-boundary: var(--geo-color-map-boundary);
+  --color-map-asset: var(--geo-color-map-asset);
+  --color-map-selected: var(--geo-color-map-selected);
+  --color-map-cluster: var(--geo-color-map-cluster);
+  --color-chart-1: var(--geo-color-chart-1);
+  --color-chart-2: var(--geo-color-chart-2);
+  --color-chart-3: var(--geo-color-chart-3);
+  --color-chart-4: var(--geo-color-chart-4);
+  --color-chart-5: var(--geo-color-chart-5);
+  --color-chart-6: var(--geo-color-chart-6);
+  --color-chart-7: var(--geo-color-chart-7);
+  --color-chart-8: var(--geo-color-chart-8);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    font-family: var(--geo-font-family-sans);
+  }
+
+  html[lang="ar"] {
+    letter-spacing: normal;
+  }
+
+  body {
+    background-color: var(--geo-color-background);
+    color: var(--geo-color-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Arabic-first forms: text and placeholders start on the right in RTL. */
+  input,
+  textarea,
+  select {
+    --input-text-align: right;
+    text-align: right;
+  }
+
+  ::placeholder {
+    color: var(--geo-color-placeholder);
+    opacity: 1;
+    text-align: right;
+  }
+
+  /* Latin technical values (emails, URLs, IDs, coordinates) stay isolated. */
+  [dir="ltr"] {
+    unicode-bidi: isolate;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--geo-color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

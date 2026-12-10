@@ -1,52 +1,94 @@
 # Colors
 
-A **modern minimalistic** palette with **one blue accent**; everything else is quiet neutral. Colors come from Mantine's built-in palettes, so there is no custom color scale to maintain ([DS-041](README.md#ds-041), [TDR-021](../tdrs/TDR-021-design-system-integration.md)).
+All values live in `tokens.md`. This file explains roles, usage, and contrast; it does not define values.
 
-## Roles
+## Palette roles
 
-| Role | Mantine palette / key | Use |
+| Role | Tokens | Use |
 |---|---|---|
-| Primary / accent | `blue` (`primaryColor`) | Primary buttons, links, active navigation, selected states, focus |
-| Neutral surface | `gray` light steps / `dark` in dark mode | App background, cards, borders, text |
-| Text | `gray` dark steps (light mode) | Body, headings, labels, muted text |
-| Success | `green` | Positive status, confirmations |
-| Warning | `yellow` | Caution status |
-| Danger | `red` | Errors, destructive actions, validation |
-| Info | `blue` | Informational messages |
+| Primary | `color.primary.*` | Brand, primary actions, links, focus, selected navigation. |
+| Secondary | `color.secondary.*` | Secondary actions, accents, map selection highlight. |
+| Neutral | `color.neutral.*` | Backgrounds, surfaces, text, borders, disabled states. |
+| Success | `color.success.*` | Good status, positive confirmations. |
+| Warning | `color.warning.*` | Needs Maintenance status, caution messages, proximity warning. |
+| Danger | `color.danger.*` | Out of Service status, destructive actions, errors. |
+| Info | `color.info.*` | Neutral informational messages. |
 
-Use Mantine semantics, not raw hex: `<Button color="blue">`, `<Badge color="green">`, `<Text c="dimmed">`, or Tailwind aliases generated from the theme (`bg-blue-800`, `text-gray-700`, `border-gray-300`).
+## Semantic usage
 
-## State colors
+| UI part | Light token | Dark token |
+|---|---|---|
+| Page background | `color.bg.page` | `color.bg.page` |
+| Card and panel surface | `color.bg.surface` | `color.bg.surface` |
+| Muted surface, table header | `color.bg.surfaceMuted` | `color.bg.surfaceMuted` |
+| Primary text | `color.text.primary` | `color.text.primary` |
+| Secondary text | `color.text.secondary` | `color.text.secondary` |
+| Muted text | `color.text.muted` | `color.text.muted` |
+| Subtle or placeholder text | `color.text.subtle` | `color.text.subtle` |
+| Text on filled actions | `color.text.inverse` | `color.text.inverse` |
+| Links | `color.text.link` | `color.text.link` |
+| Borders | `color.border.default` | `color.border.default` |
+| Strong borders | `color.border.strong` | `color.border.strong` |
+| Focus ring | `color.border.focus` | `color.border.focus` |
+| Primary button | `color.action.primary.bg` | `color.action.primary.bg` |
+| Primary button hover | `color.action.primary.bgHover` | `color.action.primary.bgHover` |
+| Primary button pressed | `color.action.primary.bgActive` | `color.action.primary.bgActive` |
+| Secondary button | `color.action.secondary.bg` | `color.action.secondary.bg` |
+| Ghost button hover | `color.action.ghost.bgHover` | `color.action.ghost.bgHover` |
+| Danger button | `color.action.danger.bg` | `color.action.danger.bg` |
+| Disabled control | `color.disabled.bg` | `color.disabled.bg` |
+| Disabled text | `color.disabled.text` | `color.disabled.text` |
+| Text selection | `color.selection.bg` | `color.selection.bg` |
 
-| State | Use |
-|---|---|
-| Hover | Mantine darkens/lightens the chosen shade automatically (`light`/`filled` variants). |
-| Active / selected | `blue` with a non-color cue (icon, check, or bold label). |
-| Disabled | Mantine's disabled styling (`opacity`); never rely on color alone. |
-| Focus | Mantine's default focus ring (blue). Do not remove it ([accessibility.md](accessibility.md)). |
-| Error | `red` text + border + icon; never color alone. |
+## Status colors
 
-## Status
+Status is never color alone. Every status also shows a text label and a distinct icon or shape.
 
-- Pair every status color with a text label and/or an icon.
-- Use `light`/`outline`/`filled` variants consistently per context; do not invent new status colors.
-- Do not use red for anything other than errors/destructive actions.
+| Status | Foreground | Background | Border | Icon |
+|---|---|---|---|---|
+| Good | `color.status.success.fg` | `color.status.success.bg` | `color.status.success.border` | Check circle |
+| Needs Maintenance | `color.status.warning.fg` | `color.status.warning.bg` | `color.status.warning.border` | Tool or alert triangle |
+| Out of Service | `color.status.danger.fg` | `color.status.danger.bg` | `color.status.danger.border` | Block or x circle |
+| Informational | `color.status.info.fg` | `color.status.info.bg` | `color.status.info.border` | Info circle |
 
-## Map and data visualization
+Account status uses the same idea: Active uses the success treatment and Deactivated uses the neutral treatment, each with a text label.
 
-Map and chart palettes are not part of this design system yet. [FEAT-005](../features/FEAT-005-geospatial-map.md) and [TDR-006](../tdrs/TDR-006-maps.md) decide map colors; data-viz series use the Mantine palette in order until a later decision defines a set.
+## Contrast results
 
-## Contrast
+Ratios are computed with the WCAG 2.x relative-luminance formula. Normal text needs at least 4.5:1; large text and UI components need at least 3:1.
 
-- The exact pairs are verified during implementation against WCAG 2.2 AA ([accessibility.md](accessibility.md)).
-- For normal text on a light surface, use Mantine `blue` shade 8 (`bg-blue-800`) or darker; shade 6 (`bg-blue-600`, ≈3.5:1) is for large text, icons, and UI accents, not small body text.
-- Filled primary controls use `primaryShade` from the theme (Mantine `blue` shade 8 in light mode) so white labels stay readable.
-- Never encode meaning with color alone.
+| Pair | Ratio | Result |
+|---|---|---|
+| `color.text.primary` on `color.bg.surface` (light) | 17.85 | Pass |
+| `color.text.secondary` on `color.bg.surface` (light) | 10.35 | Pass |
+| `color.text.muted` on `color.bg.surface` (light) | 7.58 | Pass |
+| `color.text.subtle` on `color.bg.surface` (light) | 4.76 | Pass |
+| `color.action.primary.text` on `color.action.primary.bg` (light) | 8.72 | Pass |
+| `color.action.secondary.text` on `color.action.secondary.bg` (light) | 5.47 | Pass |
+| `color.text.link` on `color.bg.surface` (light) | 7.02 | Pass |
+| `color.status.success.fg` on `color.bg.surface` (light) | 5.02 | Pass |
+| `color.status.warning.fg` on `color.bg.surface` (light) | 5.02 | Pass |
+| `color.status.danger.fg` on `color.bg.surface` (light) | 6.47 | Pass |
+| `color.status.info.fg` on `color.bg.surface` (light) | 5.93 | Pass |
+| `color.text.primary` on `color.bg.surface` (dark) | 17.06 | Pass |
+| `color.text.secondary` on `color.bg.surface` (dark) | 12.02 | Pass |
+| `color.text.muted` on `color.bg.surface` (dark) | 6.96 | Pass |
+| `color.action.primary.text` on `color.action.primary.bg` (dark) | 5.17 | Pass |
+| `color.text.link` on `color.bg.surface` (dark) | 7.02 | Pass |
+| `color.border.focus` on `color.bg.surface` (light) | 5.17 | Pass |
+| `color.border.focus` on `color.bg.surface` (dark) | 7.02 | Pass |
 
-## Do / Don't
+Notes:
 
-- Do let blue mark the one primary action and the active state.
-- Do keep surfaces and borders neutral so content and status read clearly.
-- Don't add a second accent hue.
-- Don't use status colors as decoration.
-- Don't hard-code hex values in components.
+- `color.primary.500` on white is 3.68:1. It is allowed only for large text or non-text UI, never for normal body text.
+- `color.neutral.400` on white is below 4.5:1; use it only for disabled or decorative elements, never for body text.
+- Disabled text is exempt from WCAG contrast minimums but stays readable.
+
+## Do and don't
+
+- **Do** use the primary color for the single most important action on a screen.
+- **Do** keep neutral surfaces dominant; color is an accent, not a background.
+- **Do** pair every status color with a label and an icon.
+- **Don't** use status colors for decoration or branding.
+- **Don't** use the primary color for large text areas or backgrounds behind long body text.
+- **Don't** invent a new color; add a semantic token through a new decision.

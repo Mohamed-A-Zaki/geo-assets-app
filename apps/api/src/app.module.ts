@@ -4,7 +4,6 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { AppConfigService } from './config/app-config.service.js';
 import { HealthModule } from './common/health/health.module.js';
 import { createDatabaseOptions } from './database/database-options.js';
-import { OrganizationsModule } from './modules/organizations/organizations.module.js';
 
 @Module({
   imports: [
@@ -20,7 +19,6 @@ import { OrganizationsModule } from './modules/organizations/organizations.modul
       }),
     }),
     HealthModule,
-    OrganizationsModule,
   ],
 })
 export class AppModule {}

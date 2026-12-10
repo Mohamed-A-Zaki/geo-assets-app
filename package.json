@@ -26,7 +26,6 @@
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f db",
-    "db:seed:platform-admin": "npm run db:seed:platform-admin -w @geo/api",
     "pgadmin:up": "docker compose --profile tools up -d pgadmin"
   },
   "devDependencies": {

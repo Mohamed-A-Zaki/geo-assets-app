@@ -1,15 +1,12 @@
-import { Navigate, RouterProvider, createBrowserRouter, type RouteObject } from 'react-router-dom';
-import { RegisterPage } from '@/features/organizations';
+import { RouterProvider, createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { AppShellLayout } from './app-shell';
+import { HomePage } from './home-page';
 
 export const routes: RouteObject[] = [
   {
     path: '/',
     element: <AppShellLayout />,
-    children: [
-      { index: true, element: <Navigate to="/register" replace /> },
-      { path: 'register', element: <RegisterPage /> },
-    ],
+    children: [{ index: true, element: <HomePage /> }],
   },
 ];
 

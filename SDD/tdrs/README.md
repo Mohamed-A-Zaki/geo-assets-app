@@ -1,76 +1,89 @@
-# Technical Decisions (TDRs)
+# Technical decisions (TDRs)
 
-Each record is one technical decision, approved or pending. Records reference the product rules (PRDs) they serve, not restate them.
+One decision per file. Each TDR links the PRDs it serves. The feature map is in [`../features/README.md`](../features/README.md) and the product decisions in [`../prds/README.md`](../prds/README.md).
 
 ## Index
 
-| ID | Title | Status | Summary |
+| ID | Decision | Status | Summary |
 |---|---|---|---|
-| [TDR-001](TDR-001-monorepo-and-tooling.md) | Use a Turborepo monorepo with npm Workspaces | Approved | Turborepo + npm Workspaces + Node/TypeScript. |
-| [TDR-002](TDR-002-frontend-framework-and-build.md) | Build the frontend with React, Vite, and TypeScript | Approved | React SPA on Vite, TypeScript. |
-| [TDR-003](TDR-003-ui-and-styling.md) | Use Mantine v9 with Tailwind CSS v4 for UI and styling | Superseded by [TDR-021](TDR-021-design-system-integration.md) | Mantine v9 + Tailwind v4 via tailwind-preset-mantine. |
-| [TDR-004](TDR-004-state-management.md) | Use TanStack Query for server state and Zustand for client state | Approved | Server data in TanStack Query; UI state in Zustand. |
-| [TDR-005](TDR-005-forms-notifications-routing.md) | Use React Router, Mantine Form, and Mantine Notifications | Approved | Routing, forms, and notifications plumbing. |
-| [TDR-006](TDR-006-maps.md) | Use Leaflet and React Leaflet for the interactive map | Approved | Leaflet + React Leaflet; OSM tiles in dev. |
-| [TDR-007](TDR-007-frontend-testing.md) | Test the frontend with Vitest, React Testing Library, and Playwright | Approved | Unit/integration + browser E2E. |
-| [TDR-008](TDR-008-backend-framework.md) | Build the backend with NestJS 12.x and TypeScript (ESM) | Approved | NestJS 12.x feature modules, ESM. |
-| [TDR-009](TDR-009-api-style.md) | Expose a REST API | Approved | REST over HTTP/JSON; versioning deferred. |
-| [TDR-010](TDR-010-orm.md) | Use TypeORM for data access | Approved | TypeORM entities and repositories. |
-| [TDR-011](TDR-011-database.md) | Use PostgreSQL with PostGIS as the database | Approved | PostgreSQL + PostGIS, Point/SRID 4326. |
-| [TDR-012](TDR-012-migrations.md) | Manage schema changes with TypeORM migrations | Approved | Migrations; no synchronize in production. |
-| [TDR-013](TDR-013-backend-validation.md) | Validate backend input with class-validator and a global ValidationPipe | Approved | DTO validation with whitelist/forbid/transform. |
-| [TDR-014](TDR-014-backend-testing.md) | Test the backend with the NestJS test runner, Vitest, and Supertest | Approved | Unit/integration + Supertest API E2E. |
-| [TDR-015](TDR-015-authentication.md) | Authenticate with JWT access tokens in the Bearer header | Approved | JWT access token; no refresh in MVP. |
-| [TDR-016](TDR-016-password-hashing.md) | Hash passwords with Argon2id | Approved | Argon2id hashing. |
-| [TDR-017](TDR-017-browser-token-storage.md) | Store the access token in localStorage in the browser | Approved | Token in localStorage with XSS mitigations. |
-| [TDR-018](TDR-018-api-response-format.md) | Use a consistent JSON envelope for success and error responses | Approved | `{ data }` / `{ error: { code, message, details } }`. |
-| [TDR-019](TDR-019-local-infrastructure.md) | Run local infrastructure with Docker Compose | Approved | Docker Compose with PostgreSQL + PostGIS. |
-| [TDR-020](TDR-020-api-documentation.md) | Document the REST API with Swagger (OpenAPI) | Approved | Swagger/OpenAPI via `@nestjs/swagger`; gated in production. |
-| [TDR-021](TDR-021-design-system-integration.md) | Use the Mantine theme plus Tailwind via tailwind-preset-mantine as the whole design system | Approved | Thin Mantine theme + generated stylesheet; no `--geo-*` layer or wrappers. |
+| [TDR-001](TDR-001-reuse-current-stack.md) | Reuse the current stack | Approved | Keep the existing monorepo stack; authentication changes to access + refresh tokens. |
+| [TDR-002](TDR-002-monorepo-npm-workspaces-turborepo.md) | Monorepo with npm workspaces and Turborepo | Approved | One repository with `apps/web`, `apps/api`, and shared packages. |
+| [TDR-003](TDR-003-separate-spa-rest-api.md) | Separate SPA and REST API (modular monolith) | Approved | React SPA calling a NestJS REST API. |
+| [TDR-004](TDR-004-react-vite-spa.md) | React + Vite SPA with React Router | Approved | Client-side rendered app with guarded routes. |
+| [TDR-005](TDR-005-mantine-tailwind-ui.md) | Mantine + Tailwind CSS | Approved | Accessible components plus utility styling from shared tokens. |
+| [TDR-006](TDR-006-tanstack-query-zustand.md) | TanStack Query + Zustand | Approved | Server cache with TanStack Query; small client state with Zustand. |
+| [TDR-007](TDR-007-mantine-form-notifications.md) | Mantine Form + Notifications | Approved | Form state and validation feedback with Mantine. |
+| [TDR-008](TDR-008-i18next-rtl.md) | i18next + react-i18next (AR/EN, RTL) | Approved | Arabic default, English switch, RTL layout. |
+| [TDR-009](TDR-009-nestjs-backend.md) | NestJS backend | Approved | Domain modules, DI, guards, validation. |
+| [TDR-010](TDR-010-rest-contract-envelope.md) | Versioned REST contract and error envelope | Approved | `/api/v1` with `{data}` and `{error:{code,message,details}}`. |
+| [TDR-011](TDR-011-class-validator.md) | class-validator input validation | Approved | Global validation pipe; unknown fields rejected. |
+| [TDR-012](TDR-012-openapi-swagger.md) | OpenAPI + Swagger | Approved | Generated contract and interactive docs. |
+| [TDR-013](TDR-013-postgresql-postgis.md) | PostgreSQL + PostGIS | Approved | Geography points; proximity with `ST_DWithin`. |
+| [TDR-014](TDR-014-typeorm-migrations.md) | TypeORM + migrations | Approved | Entities in code; versioned migrations. |
+| [TDR-015](TDR-015-year-based-asset-number.md) | Asset number `AST-YYYY-NNNNNN` | Approved | Per-year sequence, unique and immutable. |
+| [TDR-016](TDR-016-server-side-pagination.md) | Server-side pagination | Approved | `page`/`limit` with `meta.total`. |
+| [TDR-017](TDR-017-access-refresh-jwt-cookies.md) | Access + refresh JWT in httpOnly cookies | Approved | 15-minute access, 30-day rotating refresh. |
+| [TDR-018](TDR-018-argon2id-password-hashing.md) | Argon2id password hashing | Approved | OWASP baseline parameters. |
+| [TDR-019](TDR-019-nestjs-guards-roles.md) | NestJS guards + roles | Approved | Server-side role enforcement on every request. |
+| [TDR-020](TDR-020-vercel-hosting.md) | Vercel hosting for SPA and API | Approved | SPA static build; NestJS as Serverless Functions. |
+| [TDR-021](TDR-021-managed-postgresql-pooling.md) | Managed PostgreSQL + pooling | Approved | PostGIS-capable managed database with pooled connections. |
+| [TDR-022](TDR-022-object-storage-images.md) | Object storage for asset images | Approved | One image per asset; JPEG/PNG/WebP up to 5 MB. |
+| [TDR-023](TDR-023-docker-compose-local.md) | Docker Compose local development | Approved | Local PostgreSQL + PostGIS via Compose. |
+| [TDR-024](TDR-024-frontend-testing.md) | Frontend testing | Approved | Vitest + RTL + Playwright. |
+| [TDR-025](TDR-025-backend-testing.md) | Backend testing | Approved | Vitest + Supertest against a test database. |
+| [TDR-026](TDR-026-leaflet-osm.md) | Leaflet + OpenStreetMap tiles | Approved | Status markers, popups, map-click location. |
 
 ## Stack at a glance
 
-| Layer | Choice | TDR |
-|---|---|---|
-| Repository & task runner | Turborepo + npm Workspaces | [TDR-001](TDR-001-monorepo-and-tooling.md) |
-| Language | TypeScript (strict) | [TDR-001](TDR-001-monorepo-and-tooling.md) |
-| Frontend build | React + Vite | [TDR-002](TDR-002-frontend-framework-and-build.md) |
-| UI & styling | Mantine v9 + Tailwind CSS v4 (tailwind-preset-mantine) | [TDR-021](TDR-021-design-system-integration.md) |
-| State | TanStack Query + Zustand | [TDR-004](TDR-004-state-management.md) |
-| Forms / notifications / routing | Mantine Form, Mantine Notifications, React Router | [TDR-005](TDR-005-forms-notifications-routing.md) |
-| Maps | Leaflet + React Leaflet | [TDR-006](TDR-006-maps.md) |
-| Frontend tests | Vitest + React Testing Library + Playwright | [TDR-007](TDR-007-frontend-testing.md) |
-| Backend framework | NestJS 12.x + TypeScript (ESM) | [TDR-008](TDR-008-backend-framework.md) |
-| API style | REST (unversioned for MVP) | [TDR-009](TDR-009-api-style.md) |
-| ORM | TypeORM | [TDR-010](TDR-010-orm.md) |
-| Database | PostgreSQL + PostGIS | [TDR-011](TDR-011-database.md) |
-| Migrations | TypeORM migrations | [TDR-012](TDR-012-migrations.md) |
-| Validation | class-validator + class-transformer + ValidationPipe | [TDR-013](TDR-013-backend-validation.md) |
-| Backend tests | NestJS runner (Vitest) + Supertest | [TDR-014](TDR-014-backend-testing.md) |
-| Authentication | JWT access token, Bearer header, no refresh | [TDR-015](TDR-015-authentication.md) |
-| Password hashing | Argon2id | [TDR-016](TDR-016-password-hashing.md) |
-| Token storage | localStorage | [TDR-017](TDR-017-browser-token-storage.md) |
-| API responses | Consistent JSON envelope | [TDR-018](TDR-018-api-response-format.md) |
-| Local infrastructure | Docker Compose + PostgreSQL/PostGIS | [TDR-019](TDR-019-local-infrastructure.md) |
-| API documentation | Swagger / OpenAPI 3 (`@nestjs/swagger`) | [TDR-020](TDR-020-api-documentation.md) |
+| Layer | Chosen technology |
+|---|---|
+| Language | TypeScript |
+| Repository and tooling | npm workspaces + Turborepo |
+| Architecture | Separate SPA + REST API (modular monolith) |
+| Frontend | React 18 + Vite + React Router |
+| UI | Mantine + Tailwind CSS |
+| Client state and data | TanStack Query + Zustand |
+| Forms and feedback | Mantine Form + Mantine Notifications |
+| Internationalization | i18next + react-i18next (Arabic default, English, RTL) |
+| Backend | NestJS |
+| API style | REST `/api/v1` with data/error envelope |
+| Validation | class-validator + class-transformer |
+| API documentation | OpenAPI + Swagger |
+| Database | PostgreSQL + PostGIS |
+| ORM and migrations | TypeORM + migrations |
+| Asset numbering | `AST-YYYY-NNNNNN` per-year sequence |
+| List pagination | Server-side `page`/`limit` |
+| Authentication | Access + refresh JWT in httpOnly cookies (15 min / 30 days rotated) |
+| Password hashing | Argon2id |
+| Authorization | NestJS guards + roles decorator |
+| Hosting | Vercel (SPA static + NestJS Serverless Functions) |
+| Database hosting | Managed PostgreSQL + PostGIS with pooling |
+| Image storage | Object storage (Vercel Blob or S3-compatible) |
+| Local development | Docker Compose (PostgreSQL + PostGIS) |
+| Frontend testing | Vitest + React Testing Library + Playwright |
+| Backend testing | Vitest + Supertest |
+| Map | Leaflet + OpenStreetMap-compatible tiles |
 
 ## Not approved (pending)
 
-None. All TDRs for this run are Approved.
-
-### Unconfirmed defaults
-
-None.
+None. Every decision in this folder is Approved.
 
 ## Deferred decisions
 
-Recorded here, not decided yet; each becomes a TDR (or a note) when it matters:
-- Production hosting/platform, domain, and TLS.
-- CI/CD pipeline and branching strategy.
-- Observability: logging, monitoring, error tracking, health checks.
-- Backups and data retention.
-- Production map tile provider (OpenStreetMap-based tiles in development).
-- API versioning scheme.
-- Rate limiting, brute-force protection, and broader security hardening.
-- Numeric test-coverage thresholds.
-- Exact Node.js version pinning (the spec states supported ranges; exact versions are pinned at setup).
+These do not block the current steps and will be decided before or during deployment:
+
+- The exact managed PostgreSQL provider (Neon, Supabase, Railway, or similar) and region.
+- The object storage provider (Vercel Blob or an S3-compatible service).
+- The production tile provider for Leaflet if public OSM limits are reached.
+- CI/CD pipeline, branching strategy, and automated migration on deploy.
+- Observability: logging, error tracking, and health checks.
+- Backup, retention, and restore policy.
+- Availability and response-time targets.
+- Design tokens integration details, handled by the design system step.
+
+## Glossary
+
+- **Access token:** a short-lived JWT that authorizes API requests.
+- **Refresh token:** a longer-lived, rotating JWT used to obtain a new access token.
+- **SPA:** single-page application.
+- **Serverless Function:** a stateless Vercel function that runs the API per request.

@@ -374,7 +374,7 @@ def check_options_table(lines, secs, loc, status, rep, who):
 def lint_records(sdd, reg, rep, files):
     for it in reg.values():
         if it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
-            p = os.path.join(sdd, it.path)
+            p = os.path.normpath(os.path.join(sdd, it.path))
             lines = files[p]
             loc = it.path
             vocab = TASK_STATUS if it.kind == "TASK" else FEAT_STATUS if it.kind == "FEAT" else EPIC_STATUS if it.kind == "EPIC" else DECISION_STATUS
@@ -1081,7 +1081,7 @@ def link_ids_text(txt, reg, cfg):
 
 
 def build_entry(sdd, it, reg, files, cfg):
-    lines = files[os.path.join(sdd, it.path)]
+    lines = files[os.path.normpath(os.path.join(sdd, it.path))]
     secs = sections(lines)
     labels = {"sdd", "type:" + TYPE_LABEL[it.kind]}
     if it.kind == "TASK":
@@ -1497,7 +1497,7 @@ def cmd_facts(root):
         s = ID_RE.sub("", s); s = re.sub(r"\d{4}-\d{2}-\d{2}", "", s); s = LINK_RE.sub(lambda m: m.group(1), s)
         return ANCHOR_TAG_RE.sub("", s)
     for it in reg.values():
-        p = os.path.join(sdd, it.path)
+        p = os.path.normpath(os.path.join(sdd, it.path))
         lines = files[p]
         if it.kind in want:
             secs = sections(lines)

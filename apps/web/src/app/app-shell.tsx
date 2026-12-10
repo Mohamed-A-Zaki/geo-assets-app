@@ -7,7 +7,7 @@ export function AppShellLayout() {
   const sidebarOpened = useUiStore((state) => state.sidebarOpened);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const closeSidebar = useUiStore((state) => state.closeSidebar);
-  const isRegisterRoute = pathname.startsWith('/register');
+  const isHomeRoute = pathname === '/';
 
   return (
     <AppShell
@@ -44,10 +44,10 @@ export function AppShellLayout() {
       <AppShell.Navbar p="md" aria-label="التنقل الرئيسي">
         <NavLink
           component={Link}
-          to="/register"
-          label="تسجيل مؤسسة"
-          active={isRegisterRoute}
-          aria-current={isRegisterRoute ? 'page' : undefined}
+          to="/"
+          label="الرئيسية"
+          active={isHomeRoute}
+          aria-current={isHomeRoute ? 'page' : undefined}
           onClick={closeSidebar}
         />
       </AppShell.Navbar>

@@ -1,35 +1,47 @@
 # Motion
 
-Motion is functional and short; it never delays a task. Use Mantine's built-in transitions and Tailwind duration/easing utilities ([DS-042](README.md#ds-042)).
+All values live in `tokens.md`. This file explains how motion is used; it does not define values.
 
 ## Durations and easing
 
-| Context | Duration / easing |
-|---|---|
-| Hover, focus, toggle feedback | ~150ms, standard ease (Tailwind `duration-150`) |
-| Menus, selects, tabs | ~200ms (Mantine defaults) |
-| Drawers, modals, panels | Mantine transition defaults |
-| Large transitions | Only when justified; keep short |
+| Interaction | Duration | Easing |
+|---|---|---|
+| Hover and focus color changes | `motion.duration.fast` | `motion.easing.standard` |
+| Button press | `motion.duration.fast` | `motion.easing.accelerate` |
+| Dropdown, menu, select | `motion.duration.normal` | `motion.easing.decelerate` |
+| Modal and drawer | `motion.duration.slow` | `motion.easing.decelerate` |
+| Toast enter and exit | `motion.duration.slow` | `motion.easing.standard` |
+| Page or panel content swap | `motion.duration.normal` | `motion.easing.standard` |
 
-- Use `transition-colors`, `transition-transform`, or `transition-opacity` in Tailwind for custom interactions.
-- Let Mantine handle its own component transitions; do not override them without a reason.
+Motion is subtle: short durations, small distances, and opacity-led transitions. Avoid bounce, spring, and long sequences.
 
 ## What animates
 
-- Hover/focus color and border changes.
-- Menu/select open/close (Mantine defaults).
-- Drawer/modal entrance (Mantine defaults).
-- Loading: a quiet `Loader`/`Skeleton`; avoid looping decorative motion.
+- Hover, focus, and pressed states of controls.
+- Dropdown, menu, popover, and tooltip entry.
+- Modal and drawer entry and exit.
+- Toast entry and exit.
+- Loading skeletons and spinners.
+- Row highlight after a successful create or edit.
+
+## What does not animate
+
+- Table sorting and filtering results (instant swap).
+- Map panning and zooming beyond Leaflet's own behavior.
+- Form validation messages (instant, to keep feedback immediate).
+- Route changes with large movement; use an instant swap or a short fade.
 
 ## Reduced motion
 
-- Respect `prefers-reduced-motion: reduce`; disable non-essential motion and keep immediate state changes.
-- Never rely on motion alone to communicate a state; pair it with a visible state.
+- Respect `prefers-reduced-motion` and Mantine's `respectReducedMotion` setting.
+- When reduced motion is requested, set durations to `motion.duration.instant`, remove transforms, and keep opacity changes only where they aid comprehension.
+- Spinners may remain but must not flash or pulse aggressively.
 
-## Do / Don't
+## Do and don't
 
-- Do keep task-UI motion short.
-- Do animate transform/opacity rather than layout properties where possible.
-- Don't use bounce/spring or decorative animation.
-- Don't animate map panning/zoom with custom easing that fights Leaflet.
-- Don't delay validation or save feedback for animation.
+- **Do** animate one property at a time where possible.
+- **Do** keep transitions under `motion.duration.slower`.
+- **Do** make loading states visible without motion.
+- **Don't** animate layout size for tables or forms.
+- **Don't** use motion to convey status; color, text, and icons do that.
+- **Don't** block interaction while an exit animation plays.

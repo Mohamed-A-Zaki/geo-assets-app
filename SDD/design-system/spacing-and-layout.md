@@ -1,38 +1,62 @@
-# Spacing and layout
+# Spacing and Layout
 
-Layout is **Tailwind utilities** over Mantine components, using Mantine's spacing scale and breakpoints ([DS-040](README.md#ds-040), [DS-042](README.md#ds-042)). There is no custom spacing scale.
+All values live in `tokens.md`. This file explains how to use them; it does not define values.
 
-## Spacing
+## Spacing scale
 
-- Use Mantine spacing keys (`xs`, `sm`, `md`, `lg`, `xl`) through component props (`gap`, `p`, `m`) or Tailwind spacing utilities (`p-md`, `gap-md`) generated from the theme.
-- Default to Mantine's base spacing (`md`) for page and card padding; keep forms comfortable.
-- Do not use arbitrary pixel values; if a gap feels wrong, move along the scale.
+Spacing follows a 4px base unit and a compact ramp. Use the smallest step that separates related items and the next step for groups.
 
-## Breakpoints and containers
+| Token | Typical use |
+|---|---|
+| `space.1` | Label to control, icon to text, badge inner gap. |
+| `space.2` | Inline groups, chips, table cell gaps. |
+| `space.3` | Default control padding, table cell padding, form field gap. |
+| `space.4` | Card padding, page padding on mobile, grid gutter. |
+| `space.5` | Large button padding. |
+| `space.6` | Section gap, page padding on desktop, modal padding. |
+| `space.8` | Space between major page sections. |
+| `space.12` | Empty-state padding and large vertical breaks. |
 
-- Use Mantine's default breakpoints (`xs`, `sm`, `md`, `lg`, `xl`), which the preset exposes to Tailwind.
-- Center auth screens in a single narrow card: use a Tailwind `max-w-*` utility or Mantine `Container size="xs"`.
-- Content pages use a responsive container (`Container` or `mx-auto max-w-*`) and collapse to one column below `md`.
+## Density
+
+The interface is compact.
+
+- Default controls use `control.height.md`; dense tables and filters may use `control.height.sm`.
+- Table rows use `table.rowHeight` and `table.cellPaddingY`.
+- Navigation items use `nav.itemHeight`.
+- On small screens, interactive controls expand to at least `control.touchTarget` in both dimensions; compact density never overrides the mobile touch minimum.
+
+## Grid and breakpoints
+
+- Mobile-first, 12-column grid.
+- Gutter: `space.4`.
+- Breakpoints: `breakpoint.xs`, `breakpoint.sm`, `breakpoint.md`, `breakpoint.lg`, `breakpoint.xl`.
+- Content uses the full width up to `container.max`; forms use `container.form`; reading blocks use `container.narrow`.
+- Page padding: `layout.contentPaddingX.mobile` on small screens and `layout.contentPaddingX.desktop` above `breakpoint.md`.
+
+## App shell
+
+- Sidebar width: `layout.navbarWidth`.
+- Header height: `layout.headerHeight`.
+- Content max width: `container.max`.
+- Content padding: `layout.contentPaddingX` and `layout.contentPaddingY`.
+- The sidebar collapses to a drawer below `breakpoint.md`; the header keeps the menu button, language switch, theme toggle, and user menu.
 
 ## Page patterns
 
-| Pattern | Layout |
+| Pattern | Structure |
 |---|---|
-| Auth (register/login) | Centered single card on the neutral background; title, form, secondary link |
-| App shell | `AppShell` with a start-side navbar/header; content in a responsive container |
-| List + detail | List/table on the start side, detail panel or route on the end side; one column below `md` |
-| Dashboard | Responsive grid of `Card` stats and panels; Mantine `SimpleGrid`/`Grid` or Tailwind grid |
-| Map workspace | Full-height map with an overlay control cluster and a collapsible list panel; never cover markers with fixed panels |
+| Sign-in | Centered card on `color.bg.page`, max width `container.form`. |
+| List (assets, categories, users) | Page title and primary action, filter bar, table, pagination. |
+| Asset detail and edit | Header with number and status, form sections, sticky save/cancel bar. |
+| Map | Full-height map area with a collapsible filter panel and an asset list fallback. |
+| Dashboard | Stat grid at the top, then status and category breakdowns. |
 
-## Rules
+## Do and don't
 
-- Use logical utilities/properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) for RTL.
-- Keep touch targets comfortable: Mantine `md` controls by default; do not shrink primary actions below the Mantine `sm` size.
-- Do not center long Arabic paragraphs; align to `start`.
-
-## Do / Don't
-
-- Do reuse the Mantine spacing scale for every gap and padding.
-- Do keep the map area free of heavy chrome.
-- Don't nest cards inside cards for depth; use background vs surface.
-- Don't introduce a second grid or breakpoint set.
+- **Do** align content to the same left or right start edge in both directions using logical properties.
+- **Do** keep one primary action per page header.
+- **Do** use `space.6` between sections and `space.3` between form fields.
+- **Don't** mix arbitrary margins; use the scale.
+- **Don't** create a second content container inside a card.
+- **Don't** reduce touch targets below `control.touchTarget` on mobile.
