@@ -1,41 +1,42 @@
 import { createTheme } from '@mantine/core';
 import {
   borderWidth,
-  colorPrimitives,
+  breakpoints,
+  colorRamps,
   colorScales,
+  componentTokens,
+  control,
   fontSizes,
   fontWeights,
   fonts,
   lineHeights,
+  mantineRadius,
+  mantineShadows,
   mantineSpacing,
+  mantineZIndex,
   motion,
   radius,
-  shadows,
-  typography,
+  semanticColors,
+  zIndex,
 } from './tokens';
 
 export const theme = createTheme({
-  primaryColor: 'brand',
-  primaryShade: { light: 6, dark: 4 },
-  white: colorPrimitives.neutral.surface,
-  black: colorPrimitives.neutral.ink,
+  primaryColor: 'primary',
+  primaryShade: { light: 8, dark: 6 },
+  white: '#FFFFFF',
+  black: colorRamps.neutral[900],
   colors: {
-    brand: colorScales.brand,
-    accent: colorScales.accent,
-    amber: colorScales.amber,
-    info: colorScales.info,
+    primary: colorScales.primary,
+    secondary: colorScales.secondary,
+    neutral: colorScales.neutral,
     success: colorScales.success,
     warning: colorScales.warning,
     danger: colorScales.danger,
+    info: colorScales.info,
+    // Mantine uses `gray` for neutral surfaces and borders.
     gray: colorScales.neutral,
-    // Mantine aliases resolve to the Meridian roles.
-    blue: colorScales.info,
-    green: colorScales.success,
-    yellow: colorScales.warning,
-    red: colorScales.danger,
-    teal: colorScales.brand,
   },
-  fontFamily: fonts.sans,
+  fontFamily: fonts.arabic,
   fontFamilyMonospace: fonts.mono,
   fontSizes: {
     xs: fontSizes.xs,
@@ -45,11 +46,11 @@ export const theme = createTheme({
     xl: fontSizes.xl,
   },
   lineHeights: {
-    xs: lineHeights.xs,
-    sm: lineHeights.sm,
-    md: lineHeights.md,
-    lg: lineHeights.lg,
-    xl: lineHeights.xl,
+    xs: lineHeights.snug,
+    sm: lineHeights.normal,
+    md: lineHeights.normal,
+    lg: lineHeights.relaxed,
+    xl: lineHeights.relaxed,
   },
   fontWeights: {
     regular: fontWeights.regular,
@@ -57,30 +58,104 @@ export const theme = createTheme({
     bold: fontWeights.bold,
   },
   headings: {
-    fontFamily: fonts.sans,
+    fontFamily: fonts.arabic,
     fontWeight: fontWeights.bold,
     textWrap: 'wrap',
     sizes: {
-      h1: { fontSize: fontSizes.h1, lineHeight: '1.3', fontWeight: fontWeights.bold },
-      h2: { fontSize: fontSizes.h2, lineHeight: '1.3', fontWeight: fontWeights.bold },
-      h3: { fontSize: fontSizes.h3, lineHeight: lineHeights.heading, fontWeight: fontWeights.bold },
-      h4: { fontSize: fontSizes.h4, lineHeight: lineHeights.heading, fontWeight: fontWeights.bold },
-      h5: { fontSize: fontSizes.h5, lineHeight: lineHeights.label, fontWeight: fontWeights.medium },
-      h6: { fontSize: fontSizes.h6, lineHeight: lineHeights.label, fontWeight: fontWeights.medium },
+      h1: { fontSize: fontSizes['4xl'], lineHeight: lineHeights.tight, fontWeight: fontWeights.bold },
+      h2: { fontSize: fontSizes['3xl'], lineHeight: lineHeights.tight, fontWeight: fontWeights.bold },
+      h3: { fontSize: fontSizes['2xl'], lineHeight: lineHeights.tight, fontWeight: fontWeights.bold },
+      h4: { fontSize: fontSizes.xl, lineHeight: lineHeights.tight, fontWeight: fontWeights.bold },
+      h5: { fontSize: fontSizes.lg, lineHeight: lineHeights.snug, fontWeight: fontWeights.medium },
+      h6: { fontSize: fontSizes.md, lineHeight: lineHeights.snug, fontWeight: fontWeights.medium },
     },
   },
   spacing: mantineSpacing,
-  radius,
-  defaultRadius: 'md',
-  shadows,
+  radius: mantineRadius,
+  defaultRadius: 'sm',
+  shadows: mantineShadows,
+  breakpoints,
   respectReducedMotion: true,
+  components: {
+    Button: {
+      defaultProps: { radius: 'sm' },
+      styles: { root: { height: control.height.md, borderRadius: radius.sm } },
+    },
+    ActionIcon: {
+      defaultProps: { radius: 'sm' },
+      styles: { root: { borderRadius: radius.sm } },
+    },
+    TextInput: {
+      styles: { input: { height: control.height.md, borderRadius: radius.sm } },
+    },
+    PasswordInput: {
+      styles: { input: { height: control.height.md, borderRadius: radius.sm } },
+    },
+    Select: {
+      styles: { input: { height: control.height.md, borderRadius: radius.sm } },
+    },
+    Textarea: {
+      styles: { input: { minHeight: control.height.md, borderRadius: radius.sm } },
+    },
+    Table: {
+      styles: {
+        th: { height: componentTokens.table.headerHeight },
+        td: { height: componentTokens.table.rowHeight },
+      },
+    },
+    Pagination: {
+      styles: {
+        control: {
+          height: componentTokens.pagination.itemSize,
+          minWidth: componentTokens.pagination.itemSize,
+          borderRadius: componentTokens.pagination.radius,
+        },
+      },
+    },
+    Badge: {
+      styles: { root: { borderRadius: componentTokens.badge.radius } },
+    },
+    Paper: {
+      defaultProps: { radius: 'lg', shadow: 'xs' },
+    },
+    Modal: {
+      defaultProps: { radius: 'lg' },
+      styles: {
+        content: {
+          width: '100%',
+          maxWidth: componentTokens.modal.width.md,
+        },
+      },
+    },
+    Tooltip: {
+      defaultProps: { radius: 'md' },
+    },
+    NavLink: {
+      styles: {
+        root: {
+          minHeight: componentTokens.nav.itemHeight,
+          borderRadius: componentTokens.nav.radius,
+        },
+      },
+    },
+    AppShell: {
+      styles: {
+        navbar: { width: componentTokens.appShell.navbarWidth },
+        header: { height: componentTokens.appShell.headerHeight },
+      },
+    },
+  },
   other: {
     tokens: {
       borderWidth,
       motion,
-      typography,
-      mapColors: colorPrimitives.map,
-      chartColors: colorPrimitives.chart,
+      fontSizes,
+      lineHeights,
+      fontWeights,
+      componentTokens,
+      semanticColors,
+      zIndex,
+      mantineZIndex,
     },
   },
 });

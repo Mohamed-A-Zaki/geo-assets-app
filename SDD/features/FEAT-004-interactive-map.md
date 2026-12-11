@@ -1,6 +1,6 @@
 # FEAT-004: Interactive Map
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** None
 - **Depends on:** [FEAT-003](FEAT-003-asset-management.md)
@@ -12,7 +12,7 @@ Shows every asset on an interactive map, distinguishes assets by status, shows a
 ## In scope
 - Map with every asset as a marker.
 - Status distinction and asset details on selection.
-- Choosing an asset's location on the map.
+- Reusing the asset-form location picker built in [FEAT-003](FEAT-003-asset-management.md).
 - Search by name or number and filtering by status and category.
 - Proximity warning with explicit confirmation within 50 meters.
 

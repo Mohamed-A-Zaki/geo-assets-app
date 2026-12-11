@@ -1,6 +1,6 @@
 # TASK-003: Centralize the web API base configuration
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
@@ -44,3 +44,35 @@ Centralize web API environment access so the HTTP client calls the versioned API
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| apps/web/src/shared/config/index.ts | Created | Centralized API config: `apiOrigin`, `apiBaseUrl`, `apiUrl(path)` (How step 1) |
+| apps/web/src/vite-env.d.ts | Updated | Documented the optional `VITE_API_URL` origin (How step 2) |
+| apps/web/src/shared/api/http-client.ts | Updated | Imported the versioned base from `@/shared/config`, removed `resolveBaseUrl` (How step 3) |
+| apps/web/src/shared/config/config.test.ts | Created | Covers default origin, env origin, trailing slash, and path join (How step 5) |
+| apps/web/src/shared/api/http-client.test.ts | Created | Proves the versioned path, injected overrides, and unchanged error envelope (How step 5) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given `VITE_API_URL=http://localhost:3000`, When `http.get('/assets')`, Then `http://localhost:3000/api/v1/assets` | `http-client.test.ts > calls the versioned API base built from VITE_API_URL` | Pass |
+| 2 | Given `VITE_API_URL=http://localhost:3000/`, When the base is resolved, Then no double slash | `config.test.ts > strips trailing slashes so the versioned base has no double slash` | Pass |
+| 3 | Given `VITE_API_URL` is unset, Then the default origin is `http://localhost:3000` and the versioned base is used | `config.test.ts > defaults the origin and versioned base when VITE_API_URL is unset` | Pass |
+| 4 | Given an injected `baseUrl`, Then it overrides the environment and produces a single `/api/v1` segment | `http-client.test.ts > lets an injected baseUrl override the environment with a single version segment` | Pass |
+| 5 | Given an API error response, Then the existing `ApiClientError` envelope behavior is unchanged | `http-client.test.ts > keeps the ApiClientError envelope behavior unchanged` | Pass |
+
+Commands run: `npm run test --workspace @geo/web` : 4 files, 16 tests passed. `npm run typecheck --workspace @geo/web` : passed. `npm run lint --workspace @geo/web` : passed (only the pre-existing "multiple tsconfig projects" warning).
+
+### Deviations
+- Added two pure helper exports (`resolveApiOrigin`, `buildApiBaseUrl`) in `shared/config` so the HTTP client versions an injected test origin from the same single source; the three required exports (`apiOrigin`, `apiBaseUrl`, `apiUrl`) are unchanged.
+
+### Follow-ups
+- None.

@@ -7,6 +7,8 @@ export interface EnvironmentVariables {
   DATABASE_NAME: string;
   DATABASE_USER: string;
   DATABASE_PASSWORD: string;
+  JWT_ACCESS_SECRET: string;
+  JWT_REFRESH_SECRET: string;
   SWAGGER_ENABLED: boolean;
 }
 
@@ -16,7 +18,11 @@ const REQUIRED_KEYS = [
   'DATABASE_NAME',
   'DATABASE_USER',
   'DATABASE_PASSWORD',
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
 ] as const;
+
+const MIN_SECRET_LENGTH = 32;
 
 function readRequiredString(config: Record<string, unknown>, key: string): string {
   const value = config[key];
@@ -66,6 +72,12 @@ export function validateEnvironment(config: Record<string, unknown>): Environmen
     }
   }
 
+  for (const key of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'] as const) {
+    if (readRequiredString(config, key).length < MIN_SECRET_LENGTH) {
+      throw new Error(`Environment variable ${key} must be at least ${MIN_SECRET_LENGTH} characters`);
+    }
+  }
+
   const nodeEnv = String(config.NODE_ENV ?? 'development');
   if (nodeEnv !== 'development' && nodeEnv !== 'production' && nodeEnv !== 'test') {
     throw new Error('NODE_ENV must be development, production, or test');
@@ -80,6 +92,8 @@ export function validateEnvironment(config: Record<string, unknown>): Environmen
     DATABASE_NAME: readRequiredString(config, 'DATABASE_NAME'),
     DATABASE_USER: readRequiredString(config, 'DATABASE_USER'),
     DATABASE_PASSWORD: readRequiredString(config, 'DATABASE_PASSWORD'),
+    JWT_ACCESS_SECRET: readRequiredString(config, 'JWT_ACCESS_SECRET'),
+    JWT_REFRESH_SECRET: readRequiredString(config, 'JWT_REFRESH_SECRET'),
     SWAGGER_ENABLED: readBoolean(config, 'SWAGGER_ENABLED', nodeEnv !== 'production'),
   };
 }

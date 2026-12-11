@@ -1,6 +1,6 @@
 # TASK-002: Add the bilingual i18next and RTL foundation
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
@@ -53,3 +53,40 @@ Add the i18next foundation with Arabic-default and English resources for shared 
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `apps/web/package.json` | Updated | Added `i18next` and `react-i18next` (How 1) |
+| `apps/web/src/shared/i18n/index.ts` | Created | Initializes i18next with `initReactI18next`, `lng: 'ar'`, `fallbackLng: 'en'`, `supportedLngs: ['ar', 'en']`, and `interpolation.escapeValue: false`; imports both locale files (How 2) |
+| `apps/web/src/shared/i18n/locales/ar.json` | Created | Arabic resources for the 34 foundation shell keys (How 3) |
+| `apps/web/src/shared/i18n/locales/en.json` | Created | English resources with the same 34 keys (How 3) |
+| `apps/web/src/shared/i18n/direction.ts` | Created | `Language`, `languages`, `isLanguage`, and `getDirection` (How 4) |
+| `apps/web/src/shared/i18n/i18n.test.ts` | Created | Arabic default, English switch, key parity, and unknown-language fallback (How 5) |
+| `package-lock.json` | Updated | `npm install` lockfile for the two new dependencies (How 1) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Fresh import with no stored language initializes `i18n.language` to `ar` and `getDirection('ar')` to `rtl` | `i18n.test.ts > defaults to Arabic with an RTL direction` | Pass |
+| 2 | `changeLanguage('en')` returns the English `nav.home`, `getDirection('en')` is `ltr`, and both files have the same keys | `i18n.test.ts > switches to English with an LTR direction` and `> keeps the Arabic and English resources in key parity` | Pass |
+| 3 | An unknown code makes `isLanguage` return `false`, and an unsupported `changeLanguage` falls back to English | `i18n.test.ts > rejects unknown language codes and falls back to English` (asserts `i18n.language` becomes `en`) | Pass |
+| 4 | No foundation shell string is hardcoded outside the resources | Manual: `node` scan of `index.ts`, `direction.ts`, and `i18n.test.ts` for Arabic characters returned `arabicInTs false`; all 34 How-3 keys present in both files (`missing []`). The shell itself is still hardcoded by design (How 6; wired in [TASK-010](TASK-010-rebuild-app-shell-with-foreground-controls.md)) | Pass |
+
+Commands run: `npm install` → added 3 packages (pre-existing Angular/Nest engine warnings only); `npm run typecheck` → 4 packages successful; `npm run typecheck -w @geo/web` → passes; `npm run lint -w @geo/web` → passes (one pre-existing "Multiple projects found" notice); `npm test -w @geo/web` → 4 files, 16 tests passed.
+
+### Deviations
+- [TDR-008](../tdrs/TDR-008-i18next-rtl.md) says the resources live in `assets/i18n/ar.json` and `assets/i18n/en.json`, while [ARCH-026](../ARCHITECTURE.md#arch-026) and this task's How place them under `apps/web/src/shared/i18n/`. Followed [ARCH-026](../ARCHITECTURE.md#arch-026) and the task (`shared/i18n/locales/`).
+- Acceptance criterion 4 was checked against the i18n foundation module (`index.ts`, `direction.ts`, test) because How step 6 forbids wiring the app shell here; `app-shell.tsx` still hardcodes its Arabic strings until [TASK-010](TASK-010-rebuild-app-shell-with-foreground-controls.md) wires it.
+- Another thread created [TASK-003](TASK-003-centralize-web-api-config.md) files (`shared/config/`, `shared/api/http-client.test.ts`) in the same working tree during this run; they were not touched, and the shared `apps/web` test run included them (still green).
+
+### Follow-ups
+- Align [TDR-008](../tdrs/TDR-008-i18next-rtl.md)'s `assets/i18n/` wording with the [ARCH-026](../ARCHITECTURE.md#arch-026) `shared/i18n/` placement (task-planner owns spec edits).
+- [TASK-007](TASK-007-wire-language-direction-and-theme-persistence.md) and [TASK-010](TASK-010-rebuild-app-shell-with-foreground-controls.md) must wire `@/shared/i18n` into the providers and replace the shell's hardcoded strings.
+- [TDR-008](../tdrs/TDR-008-i18next-rtl.md)'s "lint check for hard-coded strings where practical" follow-up is not implemented.

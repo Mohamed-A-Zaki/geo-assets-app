@@ -1,125 +1,202 @@
 import type { MantineColorsTuple } from '@mantine/core';
 
 /**
- * Meridian design tokens: the single source of every design value.
+ * GeoAssets design tokens: the single source of every design value.
  * See SDD/design-system/tokens.md. Never copy these values into app code.
  */
 
-function mixHex(from: string, to: string, amount: number): string {
-  const ratio = Math.min(1, Math.max(0, amount));
-  const parse = (hex: string) => {
-    const value = hex.replace('#', '');
-    return [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16));
-  };
-  const source = parse(from);
-  const target = parse(to);
-  const mixed = source.map((channel, index) =>
-    Math.round(channel + (target[index]! - channel) * ratio),
-  );
+export type ColorScaleName =
+  | 'primary'
+  | 'secondary'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
 
-  return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+/** A full 11-step primitive ramp. Steps 50-900 form the Mantine tuple; 950 is CSS-only. */
+export interface ColorRamp {
+  50: string;
+  100: string;
+  200: string;
+  300: string;
+  400: string;
+  500: string;
+  600: string;
+  700: string;
+  800: string;
+  900: string;
+  950: string;
 }
 
-/** The original Meridian anchors. Preserved exactly; generated steps never replace them. */
-export const colorPrimitives = {
-  brand: {
-    deepTeal: '#0E7C7B',
-    signalBlue: '#2D6CDF',
-    amber: '#F2A65A',
+/** Primitive color ramps (SDD/design-system/tokens.md, "Color scales"). */
+export const colorRamps: Record<ColorScaleName, ColorRamp> = {
+  primary: {
+    50: '#EFF6FF',
+    100: '#DBEAFE',
+    200: '#BFDBFE',
+    300: '#93C5FD',
+    400: '#60A5FA',
+    500: '#3B82F6',
+    600: '#2563EB',
+    700: '#1D4ED8',
+    800: '#1E40AF',
+    900: '#1E3A8A',
+    950: '#172554',
+  },
+  secondary: {
+    50: '#F0FDFA',
+    100: '#CCFBF1',
+    200: '#99F6E4',
+    300: '#5EEAD4',
+    400: '#2DD4BF',
+    500: '#14B8A6',
+    600: '#0D9488',
+    700: '#0F766E',
+    800: '#115E59',
+    900: '#134E4A',
+    950: '#042F2E',
   },
   neutral: {
-    ink: '#0B1F2A',
-    slate: '#5C6B73',
-    border: '#D9E1E6',
-    cloud: '#F7F9FA',
-    surface: '#FFFFFF',
+    50: '#F8FAFC',
+    100: '#F1F5F9',
+    200: '#E2E8F0',
+    300: '#CBD5E1',
+    400: '#94A3B8',
+    500: '#64748B',
+    600: '#475569',
+    700: '#334155',
+    800: '#1E293B',
+    900: '#0F172A',
+    950: '#020617',
   },
-  status: {
-    success: '#3F8F5B',
-    warning: '#C97A1A',
-    danger: '#C93C2C',
-    info: '#2D6CDF',
+  success: {
+    50: '#F0FDF4',
+    100: '#DCFCE7',
+    200: '#BBF7D0',
+    300: '#86EFAC',
+    400: '#4ADE80',
+    500: '#22C55E',
+    600: '#16A34A',
+    700: '#15803D',
+    800: '#166534',
+    900: '#14532D',
+    950: '#052E16',
   },
-  map: {
-    water: '#B9DDE8',
-    land: '#E8DCC8',
-    boundary: '#5C6B73',
-    asset: '#0E7C7B',
-    selected: '#F2A65A',
-    cluster: '#2D6CDF',
+  warning: {
+    50: '#FFFBEB',
+    100: '#FEF3C7',
+    200: '#FDE68A',
+    300: '#FCD34D',
+    400: '#FBBF24',
+    500: '#F59E0B',
+    600: '#D97706',
+    700: '#B45309',
+    800: '#92400E',
+    900: '#78350F',
+    950: '#451A03',
   },
-  chart: ['#2D6CDF', '#0E7C7B', '#F2A65A', '#7A5195', '#5B8C5A', '#E4572E', '#6C8EBF', '#B08968'],
-} as const;
+  danger: {
+    50: '#FEF2F2',
+    100: '#FEE2E2',
+    200: '#FECACA',
+    300: '#FCA5A5',
+    400: '#F87171',
+    500: '#EF4444',
+    600: '#DC2626',
+    700: '#B91C1C',
+    800: '#991B1B',
+    900: '#7F1D1D',
+    950: '#450A0A',
+  },
+  info: {
+    50: '#F0F9FF',
+    100: '#E0F2FE',
+    200: '#BAE6FD',
+    300: '#7DD3FC',
+    400: '#38BDF8',
+    500: '#0EA5E9',
+    600: '#0284C7',
+    700: '#0369A1',
+    800: '#075985',
+    900: '#0C4A6E',
+    950: '#082F49',
+  },
+};
 
-const LIGHT_STEPS = [0.92, 0.84, 0.7, 0.56, 0.4, 0.22] as const;
-const DARK_STEPS = [0.12, 0.24, 0.36] as const;
-
-/** Builds the ten-step Mantine scale with the original anchor at step 600. */
-function createScale(anchor: string): MantineColorsTuple {
-  const lighter = LIGHT_STEPS.map((amount) => mixHex(anchor, colorPrimitives.neutral.surface, amount));
-  const darker = DARK_STEPS.map((amount) => mixHex(anchor, '#000000', amount));
-  return [...lighter, anchor, ...darker] as unknown as MantineColorsTuple;
+/** Builds the ten-step Mantine tuple from steps 50-900; step 950 stays CSS-only. */
+function toMantineTuple(ramp: ColorRamp): MantineColorsTuple {
+  return [
+    ramp[50],
+    ramp[100],
+    ramp[200],
+    ramp[300],
+    ramp[400],
+    ramp[500],
+    ramp[600],
+    ramp[700],
+    ramp[800],
+    ramp[900],
+  ];
 }
 
-/** Neutral scale anchored to Surface (0), Cloud (1), Border (2), Slate (5), Ink (9). */
-const neutralScale = [
-  colorPrimitives.neutral.surface,
-  colorPrimitives.neutral.cloud,
-  colorPrimitives.neutral.border,
-  mixHex(colorPrimitives.neutral.border, colorPrimitives.neutral.slate, 1 / 3),
-  mixHex(colorPrimitives.neutral.border, colorPrimitives.neutral.slate, 2 / 3),
-  colorPrimitives.neutral.slate,
-  mixHex(colorPrimitives.neutral.slate, colorPrimitives.neutral.ink, 0.2),
-  mixHex(colorPrimitives.neutral.slate, colorPrimitives.neutral.ink, 0.45),
-  mixHex(colorPrimitives.neutral.slate, colorPrimitives.neutral.ink, 0.7),
-  colorPrimitives.neutral.ink,
-] as unknown as MantineColorsTuple;
+export const colorScales: Record<ColorScaleName, MantineColorsTuple> = {
+  primary: toMantineTuple(colorRamps.primary),
+  secondary: toMantineTuple(colorRamps.secondary),
+  neutral: toMantineTuple(colorRamps.neutral),
+  success: toMantineTuple(colorRamps.success),
+  warning: toMantineTuple(colorRamps.warning),
+  danger: toMantineTuple(colorRamps.danger),
+  info: toMantineTuple(colorRamps.info),
+};
 
-export const colorScales = {
-  brand: createScale(colorPrimitives.brand.deepTeal),
-  accent: createScale(colorPrimitives.brand.signalBlue),
-  amber: createScale(colorPrimitives.brand.amber),
-  info: createScale(colorPrimitives.status.info),
-  success: createScale(colorPrimitives.status.success),
-  warning: createScale(colorPrimitives.status.warning),
-  danger: createScale(colorPrimitives.status.danger),
-  neutral: neutralScale,
-} as const;
-
+/** Spacing primitives on a 4px base unit. */
 export const spacing = {
-  0: '0',
-  1: '0.25rem',
-  2: '0.5rem',
-  3: '0.75rem',
-  4: '1rem',
-  5: '1.25rem',
-  6: '1.5rem',
-  7: '1.75rem',
-  8: '2rem',
-  9: '2.25rem',
-  10: '2.5rem',
-  12: '3rem',
-  16: '4rem',
-  20: '5rem',
-  24: '6rem',
+  '0': '0',
+  '1': '4px',
+  '2': '8px',
+  '3': '12px',
+  '4': '16px',
+  '5': '20px',
+  '6': '24px',
+  '7': '28px',
+  '8': '32px',
+  '9': '36px',
+  '10': '40px',
+  '11': '44px',
+  '12': '48px',
+  '14': '56px',
+  '16': '64px',
+  '20': '80px',
+  '24': '96px',
 } as const;
 
-/** Mantine spacing keys use the same 4px scale. */
+/** Mantine's five-key spacing scale mapped onto the 4px ramp. */
 export const mantineSpacing = {
-  xs: spacing[1],
-  sm: spacing[2],
-  md: spacing[4],
-  lg: spacing[6],
-  xl: spacing[8],
+  xs: spacing['1'],
+  sm: spacing['2'],
+  md: spacing['4'],
+  lg: spacing['6'],
+  xl: spacing['8'],
 } as const;
 
 export const radius = {
+  none: '0',
   xs: '2px',
   sm: '4px',
-  md: '8px',
-  lg: '12px',
-  xl: '16px',
+  md: '6px',
+  lg: '8px',
+  xl: '12px',
   full: '9999px',
+} as const;
+
+/** Mantine's five-key radius scale (badge/avatar pills use `radius.full` directly). */
+export const mantineRadius = {
+  xs: radius.xs,
+  sm: radius.sm,
+  md: radius.md,
+  lg: radius.lg,
+  xl: radius.xl,
 } as const;
 
 export const borderWidth = {
@@ -128,53 +205,114 @@ export const borderWidth = {
 } as const;
 
 export const shadows = {
-  xs: '0 1px 2px rgb(11 31 42 / 0.06)',
-  sm: '0 1px 3px rgb(11 31 42 / 0.10)',
-  md: '0 4px 12px rgb(11 31 42 / 0.12)',
-  lg: '0 8px 24px rgb(11 31 42 / 0.16)',
-  xl: '0 16px 48px rgb(11 31 42 / 0.20)',
+  0: 'none',
+  1: '0 1px 2px rgb(2 6 23 / 0.05)',
+  2: '0 2px 4px rgb(2 6 23 / 0.07)',
+  3: '0 4px 8px rgb(2 6 23 / 0.09)',
+  4: '0 8px 16px rgb(2 6 23 / 0.12)',
+} as const;
+
+/** Mantine's five-key shadow scale mapped onto shadow.1-shadow.4. */
+export const mantineShadows = {
+  xs: shadows[1],
+  sm: shadows[2],
+  md: shadows[3],
+  lg: shadows[4],
+  xl: shadows[4],
 } as const;
 
 export const motion = {
   duration: {
-    fast: '150ms',
-    base: '200ms',
-    slow: '300ms',
+    instant: '0ms',
+    fast: '100ms',
+    normal: '150ms',
+    slow: '200ms',
+    slower: '250ms',
   },
-  ease: {
+  easing: {
     standard: 'cubic-bezier(0.2, 0, 0, 1)',
-    exit: 'cubic-bezier(0.4, 0, 1, 1)',
+    decelerate: 'cubic-bezier(0, 0, 0, 1)',
+    accelerate: 'cubic-bezier(0.3, 0, 1, 1)',
+  },
+} as const;
+
+export const zIndex = {
+  base: 0,
+  sticky: 100,
+  dropdown: 200,
+  overlay: 300,
+  modal: 400,
+  toast: 500,
+  tooltip: 600,
+} as const;
+
+/** Mantine's five-key layer scale mapped onto the z-index tokens. */
+export const mantineZIndex = {
+  app: zIndex.base,
+  modal: zIndex.modal,
+  popover: zIndex.dropdown,
+  overlay: zIndex.overlay,
+  max: zIndex.tooltip,
+} as const;
+
+export const breakpoints = {
+  xs: '36em',
+  sm: '48em',
+  md: '62em',
+  lg: '75em',
+  xl: '88em',
+} as const;
+
+export const layout = {
+  container: {
+    max: '1600px',
+    narrow: '720px',
+    form: '560px',
+  },
+  navbarWidth: '240px',
+  headerHeight: '56px',
+  contentPaddingX: {
+    mobile: '16px',
+    desktop: '24px',
+  },
+  contentPaddingY: '24px',
+} as const;
+
+export const control = {
+  height: {
+    xs: '24px',
+    sm: '28px',
+    md: '32px',
+    lg: '36px',
+    xl: '40px',
+  },
+  touchTarget: '44px',
+} as const;
+
+export const icon = {
+  size: {
+    sm: '16px',
+    md: '20px',
+    lg: '24px',
   },
 } as const;
 
 export const fonts = {
-  sans: 'Tajawal, "Segoe UI", system-ui, sans-serif',
-  mono: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
+  arabic: '"Tajawal", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif',
+  latin: '"Roboto", "Segoe UI", system-ui, sans-serif',
+  mono: '"Roboto Mono", "SFMono-Regular", Consolas, monospace',
 } as const;
 
 export const fontSizes = {
-  xs: '0.75rem',
-  sm: '0.875rem',
-  md: '1rem',
-  lg: '1.125rem',
-  xl: '1.25rem',
-  h1: '2rem',
-  h2: '1.75rem',
-  h3: '1.5rem',
-  h4: '1.25rem',
-  h5: '1.125rem',
-  h6: '1rem',
-} as const;
-
-export const lineHeights = {
-  xs: '1.5',
-  sm: '1.6',
-  md: '1.7',
-  lg: '1.65',
-  xl: '1.5',
-  heading: '1.35',
-  label: '1.4',
-  caption: '1.5',
+  xs: '12px',
+  sm: '14px',
+  md: '16px',
+  lg: '19px',
+  xl: '23px',
+  '2xl': '28px',
+  '3xl': '33px',
+  '4xl': '40px',
+  '5xl': '48px',
 } as const;
 
 export const fontWeights = {
@@ -183,199 +321,341 @@ export const fontWeights = {
   bold: '700',
 } as const;
 
-export const typography = {
-  bodySize: 'var(--geo-font-size-md)',
-  labelSize: 'var(--geo-font-size-sm)',
-  captionSize: 'var(--geo-font-size-xs)',
-  labelWeight: 'var(--geo-font-weight-medium)',
-  captionWeight: 'var(--geo-font-weight-regular)',
+export const lineHeights = {
+  tight: '1.2',
+  snug: '1.35',
+  normal: '1.5',
+  relaxed: '1.65',
+  loose: '1.8',
 } as const;
 
-const darkSurface = mixHex(colorPrimitives.neutral.ink, colorPrimitives.neutral.surface, 0.06);
-const darkSurfaceMuted = mixHex(colorPrimitives.neutral.ink, colorPrimitives.neutral.surface, 0.1);
-const darkTextMuted = mixHex(colorPrimitives.neutral.ink, colorPrimitives.neutral.cloud, 0.65);
-const darkBorder = mixHex(colorPrimitives.neutral.ink, colorPrimitives.neutral.surface, 0.16);
+/** Component tokens (SDD/design-system/tokens.md, "Component tokens"). */
+export const componentTokens = {
+  button: {
+    height: { sm: control.height.sm, md: control.height.md, lg: control.height.lg },
+    paddingX: { sm: spacing['3'], md: spacing['4'], lg: spacing['5'] },
+    radius: radius.sm,
+    gap: spacing['2'],
+  },
+  input: {
+    height: { sm: control.height.sm, md: control.height.md, lg: control.height.lg },
+    paddingX: spacing['3'],
+    radius: radius.sm,
+  },
+  field: {
+    labelGap: spacing['1'],
+    errorGap: spacing['1'],
+  },
+  table: {
+    rowHeight: control.height.md,
+    headerHeight: control.height.md,
+    cellPaddingX: spacing['3'],
+    cellPaddingY: spacing['1'],
+  },
+  card: {
+    padding: spacing['4'],
+    radius: radius.lg,
+    shadow: shadows[1],
+  },
+  modal: {
+    width: { sm: '400px', md: '560px', lg: '720px' },
+    radius: radius.lg,
+    padding: spacing['6'],
+  },
+  toast: {
+    width: '360px',
+    radius: radius.md,
+    padding: spacing['3'],
+  },
+  badge: {
+    height: { sm: '20px', md: '24px' },
+    paddingX: spacing['2'],
+    radius: radius.full,
+  },
+  pagination: {
+    itemSize: control.height.md,
+    radius: radius.sm,
+  },
+  nav: {
+    itemHeight: control.height.md,
+    itemPaddingX: spacing['3'],
+    radius: radius.sm,
+  },
+  map: {
+    marker: { size: '24px', selectedSize: '32px' },
+    popup: { maxWidth: '280px', radius: radius.md },
+  },
+  appShell: {
+    navbarWidth: layout.navbarWidth,
+    headerHeight: layout.headerHeight,
+    contentMaxWidth: layout.container.max,
+    contentPaddingX: layout.contentPaddingX.desktop,
+    contentPaddingY: layout.contentPaddingY,
+  },
+  emptyState: {
+    padding: spacing['12'],
+    iconSize: '48px',
+  },
+  skeleton: {
+    radius: radius.sm,
+  },
+  dropzone: {
+    minHeight: '160px',
+    radius: radius.lg,
+  },
+  statCard: {
+    padding: spacing['4'],
+    valueSize: fontSizes['3xl'],
+  },
+} as const;
 
-export const semanticColors = {
+export interface SemanticColors {
+  bg: {
+    page: string;
+    surface: string;
+    surfaceMuted: string;
+    overlay: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+    muted: string;
+    subtle: string;
+    inverse: string;
+    link: string;
+  };
+  border: {
+    default: string;
+    strong: string;
+    focus: string;
+  };
+  action: {
+    primary: { bg: string; bgHover: string; bgActive: string; text: string };
+    secondary: { bg: string; bgHover: string; text: string };
+    ghost: { bgHover: string };
+    danger: { bg: string; bgHover: string; text: string };
+  };
+  disabled: { bg: string; text: string };
+  selection: { bg: string };
+  status: {
+    success: { fg: string; bg: string; border: string };
+    warning: { fg: string; bg: string; border: string };
+    danger: { fg: string; bg: string; border: string };
+    info: { fg: string; bg: string; border: string };
+  };
+}
+
+/** Semantic tokens per color scheme (SDD/design-system/tokens.md, "Semantic tokens"). */
+export const semanticColors: { light: SemanticColors; dark: SemanticColors } = {
   light: {
-    background: colorPrimitives.neutral.cloud,
-    surface: colorPrimitives.neutral.surface,
-    surfaceMuted: colorPrimitives.neutral.cloud,
-    text: colorPrimitives.neutral.ink,
-    textMuted: colorPrimitives.neutral.slate,
-    border: colorPrimitives.neutral.border,
-    primary: colorPrimitives.brand.deepTeal,
-    primaryHover: colorScales.brand[7],
-    onPrimary: colorPrimitives.neutral.surface,
-    focus: colorPrimitives.brand.deepTeal,
-    placeholder: colorPrimitives.neutral.slate,
-    overlay: 'rgb(11 31 42 / 0.45)',
+    bg: {
+      page: colorRamps.neutral[50],
+      surface: '#FFFFFF',
+      surfaceMuted: colorRamps.neutral[100],
+      overlay: 'rgb(2 6 23 / 0.5)',
+    },
+    text: {
+      primary: colorRamps.neutral[900],
+      secondary: colorRamps.neutral[700],
+      muted: colorRamps.neutral[600],
+      subtle: colorRamps.neutral[500],
+      inverse: '#FFFFFF',
+      link: colorRamps.primary[700],
+    },
+    border: {
+      default: colorRamps.neutral[300],
+      strong: colorRamps.neutral[400],
+      focus: colorRamps.primary[600],
+    },
+    action: {
+      primary: {
+        bg: colorRamps.primary[800],
+        bgHover: colorRamps.primary[900],
+        bgActive: colorRamps.primary[950],
+        text: '#FFFFFF',
+      },
+      secondary: {
+        bg: colorRamps.secondary[700],
+        bgHover: colorRamps.secondary[800],
+        text: '#FFFFFF',
+      },
+      ghost: { bgHover: colorRamps.neutral[100] },
+      danger: {
+        bg: colorRamps.danger[700],
+        bgHover: colorRamps.danger[800],
+        text: '#FFFFFF',
+      },
+    },
+    disabled: { bg: colorRamps.neutral[200], text: colorRamps.neutral[600] },
+    selection: { bg: colorRamps.primary[100] },
+    status: {
+      success: {
+        fg: colorRamps.success[700],
+        bg: colorRamps.success[50],
+        border: colorRamps.success[200],
+      },
+      warning: {
+        fg: colorRamps.warning[700],
+        bg: colorRamps.warning[50],
+        border: colorRamps.warning[200],
+      },
+      danger: {
+        fg: colorRamps.danger[700],
+        bg: colorRamps.danger[50],
+        border: colorRamps.danger[200],
+      },
+      info: {
+        fg: colorRamps.info[700],
+        bg: colorRamps.info[50],
+        border: colorRamps.info[200],
+      },
+    },
   },
   dark: {
-    background: colorPrimitives.neutral.ink,
-    surface: darkSurface,
-    surfaceMuted: darkSurfaceMuted,
-    text: colorPrimitives.neutral.cloud,
-    textMuted: darkTextMuted,
-    border: darkBorder,
-    primary: colorScales.brand[4],
-    primaryHover: colorScales.brand[3],
-    onPrimary: colorPrimitives.neutral.ink,
-    focus: colorScales.brand[4],
-    placeholder: darkTextMuted,
-    overlay: 'rgb(7 20 27 / 0.65)',
+    bg: {
+      page: colorRamps.neutral[950],
+      surface: colorRamps.neutral[900],
+      surfaceMuted: colorRamps.neutral[800],
+      overlay: 'rgb(0 0 0 / 0.6)',
+    },
+    text: {
+      primary: colorRamps.neutral[50],
+      secondary: colorRamps.neutral[300],
+      muted: colorRamps.neutral[400],
+      subtle: colorRamps.neutral[500],
+      inverse: colorRamps.neutral[950],
+      link: colorRamps.primary[400],
+    },
+    border: {
+      default: colorRamps.neutral[700],
+      strong: colorRamps.neutral[600],
+      focus: colorRamps.primary[400],
+    },
+    action: {
+      primary: {
+        bg: colorRamps.primary[600],
+        bgHover: colorRamps.primary[700],
+        bgActive: colorRamps.primary[800],
+        text: '#FFFFFF',
+      },
+      secondary: {
+        bg: colorRamps.secondary[700],
+        bgHover: colorRamps.secondary[800],
+        text: '#FFFFFF',
+      },
+      ghost: { bgHover: colorRamps.neutral[800] },
+      danger: {
+        bg: colorRamps.danger[600],
+        bgHover: colorRamps.danger[700],
+        text: '#FFFFFF',
+      },
+    },
+    disabled: { bg: colorRamps.neutral[800], text: colorRamps.neutral[500] },
+    selection: { bg: colorRamps.primary[900] },
+    status: {
+      success: {
+        fg: colorRamps.success[400],
+        bg: colorRamps.success[950],
+        border: colorRamps.success[800],
+      },
+      warning: {
+        fg: colorRamps.warning[400],
+        bg: colorRamps.warning[950],
+        border: colorRamps.warning[800],
+      },
+      danger: {
+        fg: colorRamps.danger[400],
+        bg: colorRamps.danger[950],
+        border: colorRamps.danger[800],
+      },
+      info: {
+        fg: colorRamps.info[400],
+        bg: colorRamps.info[950],
+        border: colorRamps.info[800],
+      },
+    },
   },
-} as const;
+};
 
-function toCssVariables(
-  values: Record<string, string | number>,
-  prefix: string,
-): Record<`--${string}`, string> {
-  return Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [`--${prefix}${name}`, String(value)]),
-  ) as Record<`--${string}`, string>;
+type CssVariableMap = Record<`--${string}`, string>;
+
+function kebabCase(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
-function buildSharedVariables(): Record<`--${string}`, string> {
-  const brand = toCssVariables(
-    {
-      'color-brand-deep-teal': colorPrimitives.brand.deepTeal,
-      'color-brand-signal-blue': colorPrimitives.brand.signalBlue,
-      'color-brand-amber': colorPrimitives.brand.amber,
-      'color-neutral-ink': colorPrimitives.neutral.ink,
-      'color-neutral-slate': colorPrimitives.neutral.slate,
-      'color-neutral-border': colorPrimitives.neutral.border,
-      'color-neutral-cloud': colorPrimitives.neutral.cloud,
-      'color-neutral-surface': colorPrimitives.neutral.surface,
-      'color-success': colorPrimitives.status.success,
-      'color-warning': colorPrimitives.status.warning,
-      'color-danger': colorPrimitives.status.danger,
-      'color-info': colorPrimitives.status.info,
-      'color-selected': colorPrimitives.brand.amber,
-    },
-    'geo-',
-  );
+/** Flattens a nested token object to `--geo-*` custom properties. */
+function flatten(value: unknown, prefix: string[] = [], out: CssVariableMap = {}): CssVariableMap {
+  if (typeof value === 'string' || typeof value === 'number') {
+    out[`--geo-${prefix.map(kebabCase).join('-')}`] = String(value);
+    return out;
+  }
 
-  const map = toCssVariables(
-    Object.fromEntries(
-      Object.entries(colorPrimitives.map).map(([name, value]) => [`color-map-${name}`, value]),
-    ),
-    'geo-',
-  );
+  if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      flatten(child, [...prefix, key], out);
+    }
+  }
 
-  const chart = toCssVariables(
-    Object.fromEntries(
-      colorPrimitives.chart.map((value, index) => [`color-chart-${index + 1}`, value]),
-    ),
-    'geo-',
-  );
-
-  const space = toCssVariables(
-    Object.fromEntries(Object.entries(spacing).map(([step, value]) => [`space-${step}`, value])),
-    'geo-',
-  );
-
-  const radii = toCssVariables(
-    Object.fromEntries(Object.entries(radius).map(([name, value]) => [`radius-${name}`, value])),
-    'geo-',
-  );
-
-  const borders = toCssVariables(
-    Object.fromEntries(
-      Object.entries(borderWidth).map(([name, value]) => [`border-width-${name}`, value]),
-    ),
-    'geo-',
-  );
-
-  const elevation = toCssVariables(
-    Object.fromEntries(Object.entries(shadows).map(([name, value]) => [`shadow-${name}`, value])),
-    'geo-',
-  );
-
-  const timings = toCssVariables(
-    {
-      'duration-fast': motion.duration.fast,
-      'duration-base': motion.duration.base,
-      'duration-slow': motion.duration.slow,
-      'ease-standard': motion.ease.standard,
-      'ease-exit': motion.ease.exit,
-    },
-    'geo-',
-  );
-
-  const type = toCssVariables(
-    {
-      'font-family-sans': fonts.sans,
-      'font-family-mono': fonts.mono,
-      'font-size-xs': fontSizes.xs,
-      'font-size-sm': fontSizes.sm,
-      'font-size-md': fontSizes.md,
-      'font-size-lg': fontSizes.lg,
-      'font-size-xl': fontSizes.xl,
-      'font-size-h1': fontSizes.h1,
-      'font-size-h2': fontSizes.h2,
-      'font-size-h3': fontSizes.h3,
-      'font-size-h4': fontSizes.h4,
-      'font-size-h5': fontSizes.h5,
-      'font-size-h6': fontSizes.h6,
-      'line-height-xs': lineHeights.xs,
-      'line-height-sm': lineHeights.sm,
-      'line-height-md': lineHeights.md,
-      'line-height-lg': lineHeights.lg,
-      'line-height-xl': lineHeights.xl,
-      'line-height-heading': lineHeights.heading,
-      'line-height-label': lineHeights.label,
-      'line-height-caption': lineHeights.caption,
-      'font-weight-regular': fontWeights.regular,
-      'font-weight-medium': fontWeights.medium,
-      'font-weight-bold': fontWeights.bold,
-      'typography-body-size': typography.bodySize,
-      'typography-label-size': typography.labelSize,
-      'typography-caption-size': typography.captionSize,
-      'typography-label-weight': typography.labelWeight,
-      'typography-caption-weight': typography.captionWeight,
-    },
-    'geo-',
-  );
-
-  return { ...brand, ...map, ...chart, ...space, ...radii, ...borders, ...elevation, ...timings, ...type };
+  return out;
 }
 
-function buildSemanticVariables(
-  values: (typeof semanticColors)['light'] | (typeof semanticColors)['dark'],
-): Record<`--${string}`, string> {
-  return toCssVariables(
-    Object.fromEntries(
-      Object.entries(values).map(([name, value]) => [
-        `color-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`,
-        value,
-      ]),
+/** Primitive color ramps as CSS variables, including the CSS-only 950 steps. */
+const scaleVariables: CssVariableMap = Object.fromEntries(
+  (Object.keys(colorRamps) as ColorScaleName[]).flatMap((name) =>
+    (Object.entries(colorRamps[name]) as [string, string][]).map(
+      ([step, value]) => [`--geo-color-${name}-${step}`, value] as const,
     ),
-    'geo-',
-  );
-}
+  ),
+) as CssVariableMap;
+
+const sharedVariables: CssVariableMap = {
+  ...scaleVariables,
+  ...flatten(spacing, ['space']),
+  ...flatten(radius, ['radius']),
+  ...flatten(borderWidth, ['border', 'width']),
+  ...flatten(shadows, ['shadow']),
+  ...flatten(motion, ['motion']),
+  ...flatten(zIndex, ['z-index']),
+  ...flatten(breakpoints, ['breakpoint']),
+  ...flatten(layout, ['layout']),
+  ...flatten(control, ['control']),
+  ...flatten(icon, ['icon']),
+  ...flatten(fonts, ['font', 'family']),
+  ...flatten(fontSizes, ['font', 'size']),
+  ...flatten(fontWeights, ['font', 'weight']),
+  ...flatten(lineHeights, ['font', 'line-height']),
+  ...flatten(componentTokens),
+};
 
 export const cssVariables = {
-  shared: buildSharedVariables(),
-  light: buildSemanticVariables(semanticColors.light),
-  dark: buildSemanticVariables(semanticColors.dark),
+  shared: sharedVariables,
+  light: flatten(semanticColors.light, ['color']),
+  dark: flatten(semanticColors.dark, ['color']),
 } as const;
 
 export const tokens = {
-  colors: colorPrimitives,
+  colorRamps,
   colorScales,
   semanticColors,
   spacing,
   mantineSpacing,
   radius,
+  mantineRadius,
   borderWidth,
   shadows,
+  mantineShadows,
   motion,
+  zIndex,
+  mantineZIndex,
+  breakpoints,
+  layout,
+  control,
+  icon,
   fonts,
   fontSizes,
-  lineHeights,
   fontWeights,
-  typography,
+  lineHeights,
+  components: componentTokens,
   cssVariables,
 } as const;
 

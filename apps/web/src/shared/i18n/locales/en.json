@@ -1,0 +1,137 @@
+{
+  "app": {
+    "name": "GeoAssets",
+    "tagline": "Geographic asset management system"
+  },
+  "nav": {
+    "home": "Home",
+    "assets": "Assets",
+    "categories": "Categories",
+    "map": "Map",
+    "dashboard": "Dashboard",
+    "accounts": "Accounts",
+    "mainLabel": "Main navigation",
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "label": "Language",
+    "arabic": "Arabic",
+    "english": "English"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "clear": "Clear",
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry"
+  },
+  "status": {
+    "good": "Good",
+    "needs_maintenance": "Needs maintenance",
+    "out_of_service": "Out of service"
+  },
+  "account": {
+    "active": "Active",
+    "deactivated": "Deactivated"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "description": "Create, edit, and manage account access.",
+    "tableCaption": "Accounts",
+    "create": "Create account",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "filter": {
+      "status": "Status",
+      "all": "All statuses"
+    },
+    "columns": {
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "label": "Accounts pagination",
+      "total": "Total: {{total}} accounts"
+    },
+    "empty": {
+      "title": "No accounts found",
+      "description": "Create an account or change the status filter."
+    },
+    "errors": {
+      "load": "Unable to load accounts.",
+      "save": "Unable to save the account. Try again.",
+      "emailInUse": "This email is already in use."
+    },
+    "form": {
+      "createTitle": "Create account",
+      "editTitle": "Edit account",
+      "emailLabel": "Email",
+      "emailRequired": "Enter the email address",
+      "emailInvalid": "Enter a valid email address",
+      "roleLabel": "Role",
+      "roleRequired": "Choose a role",
+      "passwordLabel": "Password",
+      "passwordDescription": "At least 8 characters",
+      "passwordRequired": "Enter a password",
+      "passwordTooShort": "Use at least 8 characters",
+      "submitCreate": "Create",
+      "submitEdit": "Save"
+    },
+    "status": {
+      "deactivateTitle": "Deactivate account",
+      "deactivateDescription": "{{email}} loses access immediately and its sessions end now.",
+      "reactivateTitle": "Reactivate account",
+      "reactivateDescription": "{{email}} will be able to sign in again."
+    },
+    "confirm": {
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate"
+    },
+    "notifications": {
+      "created": "Account created.",
+      "updated": "Account updated.",
+      "deactivated": "Account deactivated.",
+      "reactivated": "Account reactivated."
+    },
+    "notAllowed": {
+      "title": "Not allowed",
+      "description": "Only a System Admin can manage accounts.",
+      "back": "Back to home"
+    }
+  },
+  "role": {
+    "system_admin": "System Admin",
+    "viewer": "Viewer"
+  },
+  "auth": {
+    "signIn": {
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "required": "Required",
+      "emailRequired": "Enter your email",
+      "passwordRequired": "Enter your password",
+      "submit": "Sign in",
+      "invalidCredentials": "Invalid email or password",
+      "errorTitle": "Unable to sign in"
+    },
+    "userMenu": {
+      "open": "Open account menu",
+      "signOut": "Sign out",
+      "signingOut": "Signing out...",
+      "signOutError": "Unable to sign out. Try again."
+    }
+  }
+}

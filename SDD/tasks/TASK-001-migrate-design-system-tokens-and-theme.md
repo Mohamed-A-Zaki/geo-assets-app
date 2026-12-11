@@ -1,6 +1,6 @@
 # TASK-001: Migrate the design system to the approved tokens and Mantine theme
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
@@ -59,3 +59,37 @@ The design-system package still exposes the retired Meridian palette, so every s
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `packages/design-system/src/tokens.ts` | Rewritten | Approved primitives (7 ramps 50-950), semantic light/dark tokens, component tokens, and the `--geo-*` CSS-variable maps (How 1-2) |
+| `packages/design-system/src/theme.ts` | Rewritten | Mantine theme: `primaryColor: primary`, shades 8/6, seven tuples, typography, spacing, radius, shadows, breakpoints, and component defaults (How 3-4) |
+| `packages/design-system/src/css-variables-resolver.ts` | Comment updated | Describes the GeoAssets token layer instead of Meridian (How 2) |
+| `packages/design-system/src/theme.css` | Regenerated | Output of `npx tailwind-preset-mantine packages/design-system/src/theme.ts` (How 5) |
+| `packages/design-system/README.md` | Rewritten | Removed the stale `TDR-022-design-tokens-integration.md` link; documents the token groups and direct Mantine use (How 6) |
+| `apps/web/src/test/smoke.test.tsx` | Updated | New token/theme/component assertions; removed the Meridian assertions (How 7) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | theme reads `primaryColor: primary`, light shade 8, dark shade 6, and `colors.primary` steps 50-900 with 950 CSS-only | `smoke.test.tsx > uses the approved primary color and ten-step scale`; `> resolves the semantic action tokens per color scheme` (`--geo-color-primary-950`) | Pass |
+| 2 | default Button/TextInput/Table/Modal render at 32px / 4px / 32px / 32px / 560px | `smoke.test.tsx > applies the compact component defaults from the theme` and `> gives the modal a 560px default width` | Pass |
+| 3 | action primary background is `#1E40AF` light and `#2563EB` dark; no `--geo-color-brand-deep-teal` | `smoke.test.tsx > resolves the semantic action tokens per color scheme` and `> exposes the approved --geo-* variables on the root` | Pass |
+| 4 | README has no stale `TDR-022-design-tokens-integration.md` and describes the token/theme layer for direct Mantine use | Manual read of `packages/design-system/README.md` | Pass |
+| 5 | `npm test -w @geo/web` passes with the new token assertions and no Meridian assertions | `npm test -w @geo/web` → 1 file, 6 tests passed | Pass |
+
+Commands run: `npm run typecheck` → 4 packages successful; `npm run lint` → 5 packages successful; `npm test -w @geo/web` → 6 passed; `npx tailwind-preset-mantine packages/design-system/src/theme.ts` → regenerated `theme.css`.
+
+### Deviations
+- Mantine v9 has no `theme.zIndex` field, so the z-index tokens are exposed via `theme.other.tokens` and `--geo-z-index-*`/`--geo-mantine-z-index-*` CSS variables instead of a theme `zIndex` map. No behavior change; the plan's step 3 mentioned "z-index" in the theme.
+- `packages/design-system/src/styles.css` still references the retired Meridian variables and map/chart aliases. It was left untouched on purpose: that file is in [TASK-006](TASK-006-add-fonts-base-styles-and-tailwind-aliases.md)'s `Touches` and its How replaces them. The base styles are expected to be stale until [TASK-006](TASK-006-add-fonts-base-styles-and-tailwind-aliases.md) runs.
+
+### Follow-ups
+- Replace the Meridian base styles and map/chart aliases in `styles.css` with the new semantic tokens (already planned as [TASK-006](TASK-006-add-fonts-base-styles-and-tailwind-aliases.md)).

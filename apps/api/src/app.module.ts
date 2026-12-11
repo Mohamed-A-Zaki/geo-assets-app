@@ -4,6 +4,7 @@ import { AppConfigModule } from './config/app-config.module.js';
 import { AppConfigService } from './config/app-config.service.js';
 import { HealthModule } from './common/health/health.module.js';
 import { createDatabaseOptions } from './database/database-options.js';
+import { AuthModule } from './modules/auth/index.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { createDatabaseOptions } from './database/database-options.js';
       }),
     }),
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

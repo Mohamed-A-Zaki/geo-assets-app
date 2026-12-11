@@ -91,5 +91,5 @@ docker volume rm geoassets_pgadmin_data
 ### Notes
 - The Dockerfiles use the repository root as the build context so they can install the npm workspaces once and reuse the shared `packages/` configuration.
 - Web and API images start the workspace `dev` scripts.
-- The `api` healthcheck calls `/health`.
+- The `api` healthcheck calls `/api/v1/health`.
 - Do not put real credentials in `.env.example`; it contains placeholders only.
