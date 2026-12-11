@@ -1,6 +1,6 @@
 # FEAT-002: Asset Categories
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-authentication-and-roles.md)

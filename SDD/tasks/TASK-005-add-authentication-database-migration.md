@@ -1,6 +1,6 @@
 # TASK-005: Create the authentication database migration
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
@@ -56,3 +56,38 @@ Create the first versioned migration for the authentication tables.
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| apps/api/src/database/migrations/1720000000000-initial-auth-schema.ts | Created | `up`/`down` for extensions, enums, `users`, `refresh_tokens`, indexes (How steps 1–5) |
+| apps/api/src/database/migrations/initial-auth-schema.test.ts | Created | SQL-structure test capturing the executed queries (How step 8) |
+| apps/api/src/database/data-source.ts | Updated | Load the repository-root `.env` from both `src` and `dist` (How step 6) |
+| apps/api/package.json | Updated | `db:migrate`, `db:revert`, `db:show` scripts; `synchronize: false` kept (How step 7) |
+
+### Verification
+Verified against a fresh `postgis/postgis:17-3.7` container (user `geoassets`, db `geoassets`, exposed on a temporary port) with `DATABASE_*` overrides, then the container was removed.
+
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | On an empty PostGIS DB, migrations create `users`, `refresh_tokens`, `user_role`, `user_status` with the listed columns, defaults, and indexes | `db:migrate` succeeded; catalog check: extensions `postgis 3.7.0` + `pg_trgm 1.6`; enums `system_admin,viewer` / `active,deactivated`; `users.email` = `text NOT NULL COLLATE "C"`; defaults `status='active'`, `language='ar'`, `created_at`/`updated_at` = `now()`; indexes `idx_users_status`, `idx_refresh_tokens_user_id/_family_id/_expires_at`, unique `users_email_key` and `refresh_tokens_token_hash_key` | Pass |
+| 2 | Different-case emails are both accepted; the exact duplicate is rejected | Inserted `Case@Test.com` and `case@test.com` (both present); the exact duplicate raised `23505` | Pass |
+| 3 | Deleting a user cascades its refresh tokens; deleting a replaced token sets `replaced_by_id` to NULL | Deleted the user → token count 0; inserted `T2.replaced_by_id = T1`, deleted `T1` → `T2.replaced_by_id` is `NULL`; FK definitions confirm `ON DELETE CASCADE` and `ON DELETE SET NULL` | Pass |
+| 4 | Re-running `db:migrate` reports no pending migrations | `db:migrate` printed `No migrations are pending` | Pass |
+| 5 | `db:revert` removes the auth tables and enums without dropping PostGIS | `db:revert` dropped `refresh_tokens`, `users`, `user_status`, `user_role`, `pg_trgm`; post-check: only `postgis` remains, `migrations` empty | Pass |
+
+Also: `npm run typecheck --workspace @geo/api`, `npm run test --workspace @geo/api` (2 files / 4 tests), `npm run build --workspace @geo/api`, and `npm run lint --workspace @geo/api` all passed.
+
+### Deviations
+- The How said to resolve `../../../.env` from `import.meta.dirname`, but that lands on `apps/.env`. The data source resolves `../../../../.env` (four levels) so both `src/database` and `dist/database` reach the repository root `.env`. The code comment records this.
+
+### Follow-ups
+- The `geoassets-task005-db` throwaway container (db `geoassets_check`, port 55432) was removed; the task was independently re-verified on 2026-12-11 with the same migration and revert checks.
+- Docker Desktop was started on this machine for the live check and left running.
+- [TASK-009](TASK-009-add-api-test-database.md) adds the shared test-DB/CI path; the SQL unit test stays as the fast check.

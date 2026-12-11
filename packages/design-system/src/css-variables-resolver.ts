@@ -2,7 +2,7 @@ import { defaultCssVariablesResolver, type CSSVariablesResolver } from '@mantine
 import { cssVariables } from './tokens';
 
 /**
- * Exposes the Meridian tokens as `--geo-*` custom properties on top of the
+ * Exposes the GeoAssets tokens as `--geo-*` custom properties on top of the
  * Mantine defaults. Shared values are always available; scheme-dependent
  * semantic values are emitted for the active Mantine color scheme.
  */

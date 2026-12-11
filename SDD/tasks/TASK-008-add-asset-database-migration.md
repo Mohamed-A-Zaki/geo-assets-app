@@ -1,11 +1,11 @@
 # TASK-008: Create the category and asset database migration
 
-- **Status:** Blocked
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
 - **Depends on:** [TASK-005](TASK-005-add-authentication-database-migration.md)
-- **Blocked by:** [TASK-005](TASK-005-add-authentication-database-migration.md)
+- **Blocked by:** None
 - **Sources:** [TDR-013](../tdrs/TDR-013-postgresql-postgis.md), [TDR-014](../tdrs/TDR-014-typeorm-migrations.md), [TDR-015](../tdrs/TDR-015-year-based-asset-number.md), [TDR-016](../tdrs/TDR-016-server-side-pagination.md), [DB-001](../DATABASE.md#db-001), [DB-004](../DATABASE.md#db-004), [DB-006](../DATABASE.md#db-006), [DB-007](../DATABASE.md#db-007), [DB-008](../DATABASE.md#db-008), [DB-009](../DATABASE.md#db-009), [DB-010](../DATABASE.md#db-010), [DB-011](../DATABASE.md#db-011), [DB-012](../DATABASE.md#db-012), [DB-017](../DATABASE.md#db-017)
 - **Touches:** apps/api/src/database/migrations/
 - **Thread:** None
@@ -48,3 +48,35 @@ This task follows the same scope choice as [TASK-005](TASK-005-add-authenticatio
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| apps/api/src/database/migrations/1720000001000-asset-schema.ts | Created | `up`/`down` for `asset_status`, `categories`, `assets`, `asset_number_counters`, and indexes (How steps 1–7) |
+| apps/api/src/database/migrations/asset-schema.test.ts | Created | SQL-structure test capturing the executed queries (How step 8) |
+
+### Verification
+Verified against a fresh `postgis/postgis:17-3.7` container: both migrations ran in order, then the behavior checks ran, then the container was removed.
+
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | After the auth migration, this migration creates `categories`, `assets`, `asset_number_counters`, `asset_status` with the listed columns, defaults, indexes | `db:migrate` executed both migrations; catalog check: enum `good,needs_maintenance,out_of_service`; `categories.name` = `text NOT NULL COLLATE "C"`; `assets.location` = `geography(Point,4326)`; counter `last_value` default `0`; all eight asset indexes present (`assets_asset_number_key`, `idx_assets_location` gist, `idx_assets_category_id`, `idx_assets_status`, `idx_assets_status_category`, `idx_assets_registered_at` DESC, `idx_assets_name_trgm` gin, `idx_assets_number_trgm` gin) | Pass |
+| 2 | Deleting a category referenced by an asset is rejected | `delete from categories` with a referencing asset returned SQLSTATE `23503` | Pass |
+| 3 | `AST-26-1` is rejected; `AST-2026-000001` is accepted | Valid insert succeeded; invalid number returned SQLSTATE `23514` | Pass |
+| 4 | `POINT(lng lat)` is stored as `geography(Point,4326)` and the GIST index serves `ST_DWithin(...,50)` | Column type `geography(Point,4326)`; `EXPLAIN` (seqscan off) shows `Index Scan using idx_assets_location` with the `ST_DWithin` condition | Pass |
+| 5 | Name/number searches use the trigram indexes; a new counter year starts at 0 | `EXPLAIN` shows `Bitmap Index Scan on idx_assets_name_trgm` for `name ILIKE '%tower%'` and on `idx_assets_number_trgm` for `asset_number ILIKE '%2026%'`; a year insert returned `last_value = 0` | Pass |
+| 6 | `db:revert` removes only this migration's tables and enum, leaving the auth tables | Revert dropped `assets`, `categories`, `asset_number_counters`, `asset_status`; `users` and `refresh_tokens` remained, and `migrations` held only the auth row | Pass |
+
+Also: `npm run typecheck --workspace @geo/api`, `npm run test --workspace @geo/api` (3 files / 6 tests), `npm run build --workspace @geo/api`, and `npm run lint --workspace @geo/api` all passed.
+
+### Deviations
+- None.
+
+### Follow-ups
+- [TASK-023](TASK-023-add-category-entity-and-repository.md) maps `categories`; [TASK-012](TASK-012-add-auth-entities-and-repositories.md) maps the auth tables. No entity work was done here (out of scope).

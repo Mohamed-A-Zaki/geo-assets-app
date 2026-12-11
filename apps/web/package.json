@@ -16,6 +16,7 @@
     "test:e2e:ui": "playwright test --ui --ui-host 127.0.0.1 --ui-port 9323"
   },
   "dependencies": {
+    "@fontsource/roboto": "^5.3.1",
     "@fontsource/tajawal": "^5.3.1",
     "@geo/design-system": "^0.0.0",
     "@geo/shared-types": "^0.0.0",
@@ -24,8 +25,10 @@
     "@mantine/hooks": "^9.9.0",
     "@mantine/notifications": "^9.9.0",
     "@tanstack/react-query": "^5.108.7",
+    "i18next": "^27.2.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.7",
     "zustand": "^5.1.0"
   },

@@ -1,0 +1,137 @@
+{
+  "app": {
+    "name": "GeoAssets",
+    "tagline": "نظام إدارة الأصول الجغرافية"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "assets": "الأصول",
+    "categories": "الفئات",
+    "map": "الخريطة",
+    "dashboard": "لوحة المعلومات",
+    "accounts": "الحسابات",
+    "mainLabel": "التنقل الرئيسي",
+    "skipToContent": "تخطي إلى المحتوى"
+  },
+  "language": {
+    "label": "اللغة",
+    "arabic": "العربية",
+    "english": "الإنجليزية"
+  },
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "create": "إنشاء",
+    "search": "بحث",
+    "clear": "مسح",
+    "loading": "جارٍ التحميل…",
+    "error": "حدث خطأ",
+    "retry": "إعادة المحاولة"
+  },
+  "status": {
+    "good": "جيد",
+    "needs_maintenance": "يحتاج صيانة",
+    "out_of_service": "خارج الخدمة"
+  },
+  "account": {
+    "active": "نشط",
+    "deactivated": "معطّل"
+  },
+  "accounts": {
+    "title": "الحسابات",
+    "description": "أنشئ الحسابات وعدّلها وأدر صلاحيات الوصول.",
+    "tableCaption": "الحسابات",
+    "create": "إنشاء حساب",
+    "deactivate": "تعطيل",
+    "reactivate": "إعادة التفعيل",
+    "filter": {
+      "status": "الحالة",
+      "all": "كل الحالات"
+    },
+    "columns": {
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "status": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "pagination": {
+      "label": "ترقيم صفحات الحسابات",
+      "total": "الإجمالي: {{total}} حساب"
+    },
+    "empty": {
+      "title": "لا توجد حسابات",
+      "description": "أنشئ حسابًا أو غيّر عامل تصفية الحالة."
+    },
+    "errors": {
+      "load": "تعذر تحميل الحسابات.",
+      "save": "تعذر حفظ الحساب. حاول مرة أخرى.",
+      "emailInUse": "هذا البريد الإلكتروني مستخدم بالفعل."
+    },
+    "form": {
+      "createTitle": "إنشاء حساب",
+      "editTitle": "تعديل الحساب",
+      "emailLabel": "البريد الإلكتروني",
+      "emailRequired": "أدخل البريد الإلكتروني",
+      "emailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+      "roleLabel": "الدور",
+      "roleRequired": "اختر دورًا",
+      "passwordLabel": "كلمة المرور",
+      "passwordDescription": "8 أحرف على الأقل",
+      "passwordRequired": "أدخل كلمة المرور",
+      "passwordTooShort": "استخدم 8 أحرف على الأقل",
+      "submitCreate": "إنشاء",
+      "submitEdit": "حفظ"
+    },
+    "status": {
+      "deactivateTitle": "تعطيل الحساب",
+      "deactivateDescription": "{{email}} سيفقد الوصول فورًا وتنتهي جلساته الآن.",
+      "reactivateTitle": "إعادة تفعيل الحساب",
+      "reactivateDescription": "سيتمكن {{email}} من تسجيل الدخول مرة أخرى."
+    },
+    "confirm": {
+      "deactivate": "تعطيل",
+      "reactivate": "إعادة التفعيل"
+    },
+    "notifications": {
+      "created": "تم إنشاء الحساب.",
+      "updated": "تم تحديث الحساب.",
+      "deactivated": "تم تعطيل الحساب.",
+      "reactivated": "تمت إعادة تفعيل الحساب."
+    },
+    "notAllowed": {
+      "title": "غير مسموح",
+      "description": "يمكن لمسؤول النظام فقط إدارة الحسابات.",
+      "back": "العودة إلى الرئيسية"
+    }
+  },
+  "role": {
+    "system_admin": "مسؤول النظام",
+    "viewer": "مشاهد"
+  },
+  "auth": {
+    "signIn": {
+      "emailLabel": "البريد الإلكتروني",
+      "passwordLabel": "كلمة المرور",
+      "required": "مطلوب",
+      "emailRequired": "أدخل بريدك الإلكتروني",
+      "passwordRequired": "أدخل كلمة المرور",
+      "submit": "تسجيل الدخول",
+      "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+      "errorTitle": "تعذر تسجيل الدخول"
+    },
+    "userMenu": {
+      "open": "فتح قائمة الحساب",
+      "signOut": "تسجيل الخروج",
+      "signingOut": "جارٍ تسجيل الخروج...",
+      "signOutError": "تعذر تسجيل الخروج. حاول مرة أخرى."
+    }
+  }
+}

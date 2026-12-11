@@ -1,11 +1,11 @@
 # TASK-006: Add Roboto, global base styles, and semantic Tailwind utilities
 
-- **Status:** Blocked
+- **Status:** Done
 - **Date:** 2026-12-10
 - **Feature:** None (project-wide)
 - **Kind:** Build
 - **Depends on:** [TASK-001](TASK-001-migrate-design-system-tokens-and-theme.md)
-- **Blocked by:** [TASK-001](TASK-001-migrate-design-system-tokens-and-theme.md)
+- **Blocked by:** None
 - **Sources:** [TDR-005](../tdrs/TDR-005-mantine-tailwind-ui.md), [TDR-006](../tdrs/TDR-006-tanstack-query-zustand.md), [DS-006](../design-system/README.md#ds-006), [DS-007](../design-system/README.md#ds-007), [DS-020](../design-system/README.md#ds-020), [DS-023](../design-system/README.md#ds-023), [ARCH-024](../ARCHITECTURE.md#arch-024), [ARCH-025](../ARCHITECTURE.md#arch-025)
 - **Touches:** apps/web/package.json, apps/web/src/main.tsx, packages/design-system/src/styles.css
 - **Thread:** None
@@ -37,7 +37,7 @@ Load the Latin font and make the global base layer use the new semantic tokens a
 - **Given** the old map/chart aliases, **When** searched, **Then** none remain in `styles.css`.
 
 ## Blockers
-- [TASK-001](TASK-001-migrate-design-system-tokens-and-theme.md) must be Done.
+- None.
 
 ## Open questions
 - None.
@@ -47,3 +47,35 @@ Load the Latin font and make the global base layer use the new semantic tokens a
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-10
+- **Finished:** 2026-12-10
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| apps/web/package.json | Updated | Added `@fontsource/roboto` `^5.3.1` (How step 1) |
+| package-lock.json | Updated | Lockfile entry for Roboto |
+| apps/web/src/main.tsx | Updated | Import Roboto 400/500/700 next to Tajawal (How step 1) |
+| packages/design-system/src/styles.css | Updated | Arabic/English font families, semantic Tailwind aliases, logical input alignment, focus ring, 44px `touch-target` utility; removed map/chart aliases (How steps 2–6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Tajawal 400/500/700 and Roboto 400/500/700 are available, Arabic uses Tajawal, English uses Roboto | `vite build` emitted both font families' woff/woff2; compiled CSS: `html[lang=ar]{font-family:var(--geo-font-family-arabic)}`, `html[lang=en]{font-family:var(--geo-font-family-latin)}` | Pass |
+| 2 | Font follows `html[lang]`; inputs align to the logical start edge | Compiled CSS: both `html[lang]` rules present; `input,textarea,select{--input-text-align:start;text-align:start}` and `::placeholder{...text-align:start}` | Pass |
+| 3 | `bg-canvas`, `bg-surface`, `text-fg`, `text-fg-muted`, `border-border`, `bg-primary-action`, `text-on-primary` resolve to the matching `--geo-color-*` | Temporary usage compiled to `.bg-canvas{background-color:var(--geo-color-bg-page)}` … `.text-on-primary{color:var(--geo-color-action-primary-text)}`; status pairs map to success/warning/danger | Pass |
+| 4 | Keyboard focus outline is 2px with a 2px offset in both schemes | Compiled CSS `:focus-visible{outline:2px solid var(--geo-color-border-focus);outline-offset:2px}`; the variable is scheme-aware in `css-variables-resolver` | Pass |
+| 5 | Touch devices expose at least 44×44px targets | `@utility touch-target` compiles to `min-width/min-height: var(--geo-control-touch-target)` (token = `44px`); applied to header/navigation controls in [TASK-010](TASK-010-rebuild-app-shell-with-foreground-controls.md) | Pass |
+| 6 | No old map/chart aliases remain in `styles.css` | Source has no `--color-map-*`, `--color-chart-*`, or `Meridian` references | Pass |
+
+Commands run: `npm run typecheck --workspace @geo/web` : passed. `npm run lint --workspace @geo/web` : passed (only the pre-existing multiple-tsconfig warning). `npm run build --workspace @geo/web` : passed; Roboto and Tajawal assets bundled.
+
+### Deviations
+- None.
+
+### Follow-ups
+- None. (The web suite passes 22/22 after [TASK-007](TASK-007-wire-language-direction-and-theme-persistence.md) landed.)

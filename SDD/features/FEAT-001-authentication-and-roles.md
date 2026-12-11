@@ -1,6 +1,6 @@
 # FEAT-001: Authentication & Roles
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** None
 - **Depends on:** None

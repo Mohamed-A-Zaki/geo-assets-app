@@ -1,6 +1,6 @@
 # FEAT-003: Asset Management
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** None
 - **Depends on:** [FEAT-002](FEAT-002-asset-categories.md)
@@ -14,6 +14,7 @@ Lets the System Admin register a field asset with its number, name, category, st
 - An automatically generated asset number.
 - The three asset statuses.
 - A required geographic location and one optional image.
+- Choosing the required location on the map inside the asset form; the picker is built here and reused by [FEAT-004](FEAT-004-interactive-map.md).
 - Automatic registration date.
 
 ## Out of scope

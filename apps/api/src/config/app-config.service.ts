@@ -29,6 +29,14 @@ export class AppConfigService {
     return this.config.getOrThrow<boolean>('SWAGGER_ENABLED');
   }
 
+  get jwtAccessSecret(): string {
+    return this.config.getOrThrow<string>('JWT_ACCESS_SECRET');
+  }
+
+  get jwtRefreshSecret(): string {
+    return this.config.getOrThrow<string>('JWT_REFRESH_SECRET');
+  }
+
   get database(): DatabaseConnectionConfig {
     return {
       host: this.config.getOrThrow<string>('DATABASE_HOST'),

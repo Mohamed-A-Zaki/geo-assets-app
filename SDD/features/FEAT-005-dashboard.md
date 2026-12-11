@@ -1,6 +1,6 @@
 # FEAT-005: Dashboard
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-10
 - **Epic:** None
 - **Depends on:** [FEAT-003](FEAT-003-asset-management.md)

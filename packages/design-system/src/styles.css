@@ -1,58 +1,78 @@
 /*
- * Meridian global styles. The generated `theme.css` (from `theme.ts`) brings
+ * GeoAssets global styles. The generated `theme.css` (from `theme.ts`) brings
  * Tailwind, Mantine core styles, and the theme-derived Tailwind aliases.
  * Do not import Tailwind or Mantine core styles again.
  */
 @import "./theme.css";
 @import "@mantine/notifications/styles.layer.css";
 
-/* Map and data-visualization tokens as Tailwind color utilities. */
+/*
+ * Semantic design tokens as Tailwind color utilities. They map to the
+ * direction-aware `--geo-color-*` variables from the design-system tokens.
+ */
 @theme inline {
-  --color-map-water: var(--geo-color-map-water);
-  --color-map-land: var(--geo-color-map-land);
-  --color-map-boundary: var(--geo-color-map-boundary);
-  --color-map-asset: var(--geo-color-map-asset);
-  --color-map-selected: var(--geo-color-map-selected);
-  --color-map-cluster: var(--geo-color-map-cluster);
-  --color-chart-1: var(--geo-color-chart-1);
-  --color-chart-2: var(--geo-color-chart-2);
-  --color-chart-3: var(--geo-color-chart-3);
-  --color-chart-4: var(--geo-color-chart-4);
-  --color-chart-5: var(--geo-color-chart-5);
-  --color-chart-6: var(--geo-color-chart-6);
-  --color-chart-7: var(--geo-color-chart-7);
-  --color-chart-8: var(--geo-color-chart-8);
+  --color-canvas: var(--geo-color-bg-page);
+  --color-surface: var(--geo-color-bg-surface);
+  --color-surface-muted: var(--geo-color-bg-surface-muted);
+  --color-fg: var(--geo-color-text-primary);
+  --color-fg-muted: var(--geo-color-text-muted);
+  --color-border: var(--geo-color-border-default);
+  --color-primary-action: var(--geo-color-action-primary-bg);
+  --color-on-primary: var(--geo-color-action-primary-text);
+
+  /* Asset status pairs: good -> success, maintenance -> warning, out-of-service -> danger. */
+  --color-status-good-fg: var(--geo-color-status-success-fg);
+  --color-status-good-bg: var(--geo-color-status-success-bg);
+  --color-status-good-border: var(--geo-color-status-success-border);
+  --color-status-maintenance-fg: var(--geo-color-status-warning-fg);
+  --color-status-maintenance-bg: var(--geo-color-status-warning-bg);
+  --color-status-maintenance-border: var(--geo-color-status-warning-border);
+  --color-status-out-of-service-fg: var(--geo-color-status-danger-fg);
+  --color-status-out-of-service-bg: var(--geo-color-status-danger-bg);
+  --color-status-out-of-service-border: var(--geo-color-status-danger-border);
+}
+
+/* Minimum 44x44 touch target for header and navigation controls (DS-022). */
+@utility touch-target {
+  min-width: var(--geo-control-touch-target);
+  min-height: var(--geo-control-touch-target);
 }
 
 @layer base {
   html {
     color-scheme: light;
-    font-family: var(--geo-font-family-sans);
+    font-family: var(--geo-font-family-arabic);
   }
 
+  /* Arabic defaults to Tajawal; English switches to Roboto (DS-007). */
   html[lang="ar"] {
+    font-family: var(--geo-font-family-arabic);
     letter-spacing: normal;
   }
 
+  html[lang="en"] {
+    font-family: var(--geo-font-family-latin);
+  }
+
   body {
-    background-color: var(--geo-color-background);
-    color: var(--geo-color-text);
+    background-color: var(--geo-color-bg-page);
+    color: var(--geo-color-text-primary);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* Arabic-first forms: text and placeholders start on the right in RTL. */
+  /* Forms align to the logical start edge, so RTL and LTR both read correctly. */
   input,
   textarea,
   select {
-    --input-text-align: right;
-    text-align: right;
+    --input-text-align: start;
+    text-align: start;
   }
 
   ::placeholder {
-    color: var(--geo-color-placeholder);
+    color: var(--geo-color-text-subtle);
     opacity: 1;
-    text-align: right;
+    text-align: start;
   }
 
   /* Latin technical values (emails, URLs, IDs, coordinates) stay isolated. */
@@ -61,7 +81,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--geo-color-focus);
+    outline: 2px solid var(--geo-color-border-focus);
     outline-offset: 2px;
   }
 

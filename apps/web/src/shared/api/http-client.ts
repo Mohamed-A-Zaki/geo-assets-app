@@ -1,4 +1,5 @@
-import type { ApiError, ApiFieldError, ApiSuccess } from '@geo/shared-types';
+import type { ApiError, ApiFieldError, ApiSuccess, PageMeta } from '@geo/shared-types';
+import { apiBaseUrl, buildApiBaseUrl } from '@/shared/config';
 
 export interface ApiClientErrorOptions {
   code: string;
@@ -30,6 +31,10 @@ export class ApiClientError extends Error {
   }
 }
 
+export interface ApiEnvelope<T> extends ApiSuccess<T> {
+  meta?: PageMeta;
+}
+
 export interface HttpClientOptions {
   baseUrl?: string;
   fetcher?: typeof fetch;
@@ -37,14 +42,13 @@ export interface HttpClientOptions {
 
 export interface HttpClient {
   request: <T>(path: string, init?: RequestInit) => Promise<T>;
+  requestEnvelope: <T>(path: string, init?: RequestInit) => Promise<ApiEnvelope<T>>;
   get: <T>(path: string, init?: RequestInit) => Promise<T>;
   post: <T>(path: string, body?: unknown, init?: RequestInit) => Promise<T>;
+  patch: <T>(path: string, body?: unknown, init?: RequestInit) => Promise<T>;
 }
 
-function resolveBaseUrl(baseUrl?: string): string {
-  const envUrl = typeof import.meta.env === 'object' ? import.meta.env.VITE_API_URL : undefined;
-  return (baseUrl ?? envUrl ?? 'http://localhost:3000').replace(/\/+$/, '');
-}
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -78,12 +82,20 @@ async function parsePayload(response: Response): Promise<unknown> {
 }
 
 export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
-  const baseUrl = resolveBaseUrl(options.baseUrl);
+  const baseUrl =
+    options.baseUrl !== undefined ? buildApiBaseUrl(options.baseUrl) : apiBaseUrl;
   const fetcher = options.fetcher ?? fetch;
 
-  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async function send<T>(
+    path: string,
+    init: RequestInit = {},
+  ): Promise<ApiEnvelope<T> | undefined> {
+    const method = (init.method ?? 'GET').toUpperCase();
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
+    if (UNSAFE_METHODS.has(method)) {
+      headers.set('X-Requested-With', 'XMLHttpRequest');
+    }
     if (
       init.body !== undefined &&
       init.body !== null &&
@@ -94,10 +106,10 @@ export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
     }
 
     const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
-    const response = await fetcher(url, { ...init, headers });
+    const response = await fetcher(url, { ...init, headers, credentials: 'include' });
 
     if (response.status === 204) {
-      return undefined as T;
+      return undefined;
     }
 
     const payload = await parsePayload(response);
@@ -131,16 +143,37 @@ export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
       });
     }
 
-    return payload.data;
+    return payload as ApiEnvelope<T>;
+  }
+
+  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+    const envelope = await send<T>(path, init);
+    return envelope === undefined ? (undefined as T) : envelope.data;
   }
 
   return {
     request,
+    requestEnvelope: async <T>(path: string, init?: RequestInit) => {
+      const envelope = await send<T>(path, init);
+      if (envelope === undefined) {
+        throw new ApiClientError('The API response did not match the expected envelope', {
+          code: 'INVALID_RESPONSE',
+          status: 204,
+        });
+      }
+      return envelope;
+    },
     get: <T>(path: string, init?: RequestInit) => request<T>(path, { ...init, method: 'GET' }),
     post: <T>(path: string, body?: unknown, init?: RequestInit) =>
       request<T>(path, {
         ...init,
         method: 'POST',
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    patch: <T>(path: string, body?: unknown, init?: RequestInit) =>
+      request<T>(path, {
+        ...init,
+        method: 'PATCH',
         body: body === undefined ? undefined : JSON.stringify(body),
       }),
   };
